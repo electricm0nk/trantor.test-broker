@@ -83,6 +83,10 @@ artifact_type: progress
 
 - `builder/` pipeline (base script, per-repo tools/warm-up at one pinned commit, flatten, secret scan that refuses, smoke hook, upload, sha256 in `config/images.yml`, last good kept) with 24 tests against a fake backend (186 total); live pieces in `builder/live.py` untested; Semaphore job definition `ops/semaphore/build-image.yml`. The `test-image/` contract for E7.2, E8.2, E8.3 is `builder/README.md`. Remainder: live build after the fence proof (TB-34). Receipt: `artifacts/epic_7/E7.1_cycle_receipt.md`.
 
+### Cycle E8.3 - fourdogs test image (TB-42) partial
+
+- Three PRs open, checks green, owner merge: fourdogs-central#238, fourdogs-central-ui#96, central-mcp-server#15 (each adds `test-image/`; the MCP one also a pytest workflow, 92 passed). `config/images.yml` has the `fourdogs` entry with the two other repos as `extra_repos`. Remainder: owner merge; image build and the three timed `lab-lease` runs wait on TB-34. Receipt: `artifacts/epic_8/E8.3_cycle_receipt.md`.
+
 ## TODO
 
 33 criteria (`epic-breakdown.md`).
