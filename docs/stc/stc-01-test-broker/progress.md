@@ -71,6 +71,10 @@ artifact_type: progress
 
 - terminus.infra PR 373 open, 5 checks green; role `lab_test_agent`, flock in `provision-guests.yml`, Vault token via AppRole, scrape `terminus-node`. Merge refused by the permission check (`gh pr merge 373 ...`, D-11 notwithstanding), so no deploy yet; card tagged `needs-todd` with the exact steps. Default-and-flag: agent code copied into the role; agent metrics ride the node exporter textfile; `images: []` so resets are refused until the overlay layout is matched. Receipt: `artifacts/epic_2/E2.3_cycle_receipt.md`.
 
+### Cycle E2.3b - terminus.infra follow-up for the agent (TB-21) partial
+
+- Deploy run 48819426997 recorded in the E2.3 receipt (success, guests untouched, ssh_ok=False image= for both). terminus.infra PR 375 open, 4 checks green, not merged: agent copy re-synced to 006c3b0d015f, slot `disk`/`size_gib: 160`, `agent_images` {codex-tools: current gold file}, fence accept for ssh ports 2222/2223. Remainder: orchestrator merge and deploy; then the deploy log must show `ssh_ok=True` and a non-empty image for both guests. Default-and-flag: `disk` is `test-NN/disk.qcow2` relative to overlay_dir `/home/vm-runner/guests`.
+
 ## TODO
 
 33 criteria (`epic-breakdown.md`).
