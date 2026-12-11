@@ -1,6 +1,6 @@
 ---
 title: STC-01 — Test machine broker — Scope draft
-status: draft, awaiting owner sign-off
+status: signed off provisionally 2026-12-11 (owner away; picks are default-and-flag, see decisions.md)
 bundle_id: STC-01
 slug: test-broker
 artifact_type: scope-draft
@@ -10,8 +10,9 @@ date: 2026-12-11
 
 # STC-01 — Test machine broker — Scope draft
 
-**Sign-off gates the rest of the package.** The other twelve chassis files are written only after the owner
-answers the questions in §6. Nothing is dispatched before then.
+**Signed off provisionally on 2026-12-11.** The owner left for the weekend and asked for as much progress as possible
+without them. The §6 picks are taken as default-and-flag decisions (`decisions.md` D-1 to D-5) and the bundle runs in
+unattended mode (D-6). The owner can overturn any pick on YouTrack TB-1; the affected cycles are then re-planned.
 
 ## 1. Intent
 
@@ -45,7 +46,8 @@ by tag before then changes the scope.
 | TB-13 Empty guest list bypass | E1.3 |
 | TB-14 Experiment review, lab docs | E11 |
 
-At package build the intake cards are closed with a comment naming their work cards, per the chassis.
+Package build (2026-12-11) re-read the tag (same 14 cards), created Epic TB-15 with work cards TB-16 to TB-51, and
+closed TB-2 to TB-14 with a comment naming their work cards. TB-1 stays open with `needs-todd`.
 
 ## 3. Epics and criteria
 
@@ -164,7 +166,7 @@ That order differs from the intake cards' links, which put images straight after
 - Tests of this repo run locally on the dispatching box. Live proofs run from Hermes, the box the
   `terminus` guests already accept.
 
-## 6. Questions for sign-off
+## 6. Questions for sign-off (answered provisionally: `decisions.md` D-1 to D-5)
 
 1. **TB-1 decisions.** The package assumes the design's proposals for TB-1 items 1, 2, 3, 5, 7 and 8. Item 4
    needs an answer: fence the elastic tier by **(a)** Proxmox firewall rules per VM on `vmbr0`, or
