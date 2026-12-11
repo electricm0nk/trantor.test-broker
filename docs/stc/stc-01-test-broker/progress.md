@@ -55,6 +55,10 @@ artifact_type: progress
 
 - 14 scoped tests (`-k proxmox`), 140 total green against a fake Proxmox API. Default-and-flag: template = VM named as the pool image; min_warm applies to elastic VMs per pool. Not wired into the broker yet. Receipt: `artifacts/epic_6/E6.2_cycle_receipt.md`.
 
+### Cycle E6.2-fix - Proxmox provider rework (TB-35) complete
+
+- Clones now get `net0` `firewall=1`, public nameservers, `ip=dhcp`, cpuunits 100, VM firewall `enable`+`dhcp` and the `test-fence` rule, all read back; unconfirmed fence destroys the clone and refuses the lease. 22 proxmox tests, 159 total, fake API only. See Rework section of `artifacts/epic_6/E6.2_cycle_receipt.md`.
+
 ### Cycle E6.1 - Proxmox fence (TB-34) blocked-escalated
 
 - Pool `test`, token rights (16 privileges on pool, storage, bridge only, no Sys.*) and group `test-fence` verified live read-only from Hermes. Rules and datacenter state are unreadable by the token (403 Sys.Audit, intended). Prepared `ops/owner/proxmox-datacenter-firewall.sh` and `ops/owner/proxmox-fence-proof.sh`; card tagged `needs-todd` with the commands. Receipt: `artifacts/epic_6/E6.1_cycle_receipt.md`.
