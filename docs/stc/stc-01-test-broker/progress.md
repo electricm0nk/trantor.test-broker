@@ -1,0 +1,60 @@
+---
+title: STC-01 — Progress
+bundle_id: STC-01
+artifact_type: progress
+---
+
+# STC-01 — Progress
+
+## Status matrix
+
+| Epic | Complete | Partial | Blocked | Not started | Cards |
+|---|---:|---:|---:|---:|---|
+| 1 | 0 | 0 | 0 | 3 | TB-16..TB-18 |
+| 2 | 0 | 0 | 0 | 4 | TB-19..TB-22 |
+| 3 | 0 | 0 | 0 | 2 | TB-23..TB-24 |
+| 4 | 0 | 0 | 0 | 5 | TB-25..TB-29 |
+| 5 | 0 | 0 | 0 | 4 | TB-30..TB-33 |
+| 6 | 0 | 0 | 0 | 3 | TB-34..TB-36 |
+| 7 | 0 | 0 | 0 | 3 | TB-37..TB-39 |
+| 8 | 0 | 0 | 0 | 3 | TB-40..TB-42 |
+| 9 | 0 | 0 | 0 | 3 | TB-43..TB-45 |
+| 10 | 0 | 0 | 0 | 3 | TB-46..TB-48 |
+| 11 | 0 | 0 | 0 | 2 | TB-49..TB-50 |
+| 12 | 0 | 0 | 0 | 1 | TB-51 |
+| **Total** | **0** | **0** | **0** | **36** | |
+
+## Cycle log
+
+### Cycle 0 — package built; unattended mode acknowledged (2026-12-11)
+
+- The owner left for the weekend and directed: keep the project moving without them (D-6). This bundle runs in
+  **unattended mode**: default-and-flag, no questions, blockers recorded not raised, closure is a goal.
+- Provisional decisions D-1 to D-5 taken from the scope draft's picks; TB-1 commented and kept open with `needs-todd`.
+- YouTrack: Epic TB-15, work cards TB-16..TB-51, board `test-broker STC-01`; intake TB-2..TB-14 closed with comments.
+- Likely owner-decision points and their safe defaults while unanswered:
+  - **E6.1 datacenter firewall:** prepare the rule set and the exact owner command; tag `needs-todd`; do not touch
+    Proxmox. Elastic work (E6.3, E7) waits; broker-side provider code (E6.2) continues against a fake API.
+  - **E2.3 / E3.1 / E4.4 `terminus.infra` PRs:** open them complete with CI green, tag `needs-todd`, continue with
+    code-only cycles.
+  - **Codex PRs (E5.1 and later):** check for overlapping open codex PRs first; open the PR, tag `needs-todd`.
+  - **D-4 (tripbinder/fourdogs flow):** open PRs and wait.
+  - **Missing Vault paths** (`hermes/test-broker/*` absent at authoring): record the check and the owner script to
+    run; continue with cycles that do not need them.
+- Ready now: E1.1, E1.2, E1.3.
+
+## TODO
+
+All 36 criteria (`epic-breakdown.md`).
+
+## DONE
+
+(none)
+
+## DISCOVERED
+
+(none)
+
+## Open blockers
+
+(none)
