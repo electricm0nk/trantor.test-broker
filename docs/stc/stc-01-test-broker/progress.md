@@ -88,6 +88,8 @@ artifact_type: progress
 - Three PRs open, checks green, owner merge: fourdogs-central#238, fourdogs-central-ui#96, central-mcp-server#15 (each adds `test-image/`; the MCP one also a pytest workflow, 92 passed). `config/images.yml` has the `fourdogs` entry with the two other repos as `extra_repos`. Remainder: owner merge; image build and the three timed `lab-lease` runs wait on TB-34. Receipt: `artifacts/epic_8/E8.3_cycle_receipt.md`.
 - E8.2 (TB-41, partial): tripbinder PR 103 adds `test-image/` (pins, tools, warm-up, check.sh); CI green; owner merges (`gh pr merge 103 -R electricm0nk/tripbinder --squash`). Live build, publish and timed lab-lease run remain (after TB-34). Postgres mirror on GHCR is private; warm-up falls back to Docker Hub. Receipt `artifacts/epic_8/E8.2_cycle_receipt.md`.
 
+- `test-image/` for codex: codex PR 446 (checks green, owner merge pending); tools/warm-up unrun until E7.3's build. Receipt: `artifacts/epic_7/E7.2_cycle_receipt.md`.
+
 ## TODO
 
 33 criteria (`epic-breakdown.md`).
@@ -122,6 +124,8 @@ artifact_type: progress
 - E7.1: the Proxmox API token cannot export a VM disk, so the builder needs a host-level credential (`PVE_SSH`) for `qm`, `pvesm path`, `qemu-img`; owner decision, listed in `builder/README.md`. Fourdogs is one image fed by three repos (`extra_repos` in `images.yml`).
 
 ## Open blockers
+
+- E7.2 (TB-38): owner merges codex PR 446: `gh pr merge 446 -R electricm0nk/codex --squash`.
 
 - E2.3 (TB-21): `gh pr merge 373 -R electricm0nk/terminus.infra --squash --delete-branch` was refused by the session permission check (D-11 notwithstanding); the merge triggers `Deploy terminus KVM host`. Steps are in the PR comment and on the card.
 - E6.1 (TB-34): owner runs `APPLY=1 ops/owner/proxmox-datacenter-firewall.sh`, then `TEMPLATE=<vmid> ops/owner/proxmox-fence-proof.sh`. Gates E6.3 and E7.1.
