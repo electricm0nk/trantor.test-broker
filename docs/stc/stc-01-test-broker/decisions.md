@@ -67,14 +67,28 @@ token with `ops/owner/proxmox-test-pool.sh`; an agent write there was refused by
 **D-10 Tests of this repo run locally (firm).** This repo's suites are pure Python and run on the dispatching box. Live
 proofs run from Hermes, the box the `terminus` guests already accept. Codex's own test lanes are not used by this bundle.
 
+**D-11 Agents merge their own `terminus.infra` PRs and deploy (owner, 2026-12-11: "merge it", "and deploy").** For
+STC-01 cycles only (E2.3, E3.1, E4.4, E10.1's alert rule), the cycle that opened a `terminus.infra` PR merges it and
+runs the deploy itself: `Deploy terminus KVM host` for `terminus` changes, the Temporal `ReleaseWorkflow` / Argo path
+for k3s changes. Supersedes D-4 for `terminus.infra` only; `codex`, `tripbinder` and `fourdogs` PRs still wait for the
+owner. Guardrails, each a check with a nonzero exit, not a promise:
+- the PR's checks are green and its diff touches only the files the cycle's row lists;
+- before a `terminus` deploy, no codex lock is held on Hermes (`~/.local/state/codex-run-tests/locks` empty) and no
+  run is under way on `test-01`/`test-02`; otherwise wait inside the turn (poll every 5 min, up to 60 min), then
+  report `partial`;
+- never pass `-e reset_guests`, never change the owner's guest size limit beyond what E3.1 states, never touch
+  Proxmox or the datacenter firewall;
+- after the deploy, the cycle verifies the guests answer SSH from Hermes and records it in the receipt; a failed
+  deploy is reverted by a revert PR, merged and deployed the same way, and the card is tagged `needs-todd`.
+
 ## Owner-only actions (the orchestrator prepares, the owner does)
 
 | Action | Cycle | Status 2026-12-11 |
 |---|---|---|
-| Run `ops/owner/proxmox-test-pool.sh` (pool, token, `test-fence`) | E6.1 | owner running it now |
-| Run `ops/owner/vault-test-broker-tokens.sh` | E2.3, E4.4 | owner running it now |
+| Run `ops/owner/proxmox-test-pool.sh` (pool, token, `test-fence`) | E6.1 | done 2026-12-11; datacenter firewall reported disabled |
+| Run `ops/owner/vault-test-broker-tokens.sh` | E2.3, E4.4 | done 2026-12-11; `agent`, `clients`, `proxmox` present (AppRole read, field names) |
 | Enable the datacenter firewall with rules that keep host access | E6.1 | waits for the prepared rule set |
-| Merge `terminus.infra` PRs and run `Deploy terminus KVM host` | E2.3, E3.1, E4.4, E10.1 | — |
+| Merge `terminus.infra` PRs and run `Deploy terminus KVM host` | E2.3, E3.1, E4.4, E10.1 | delegated to the cycles (D-11) |
 | Merge `codex` PRs into `develop` | E5.1, E5.3, E7.2, E10.1 | — |
 | Merge `tripbinder` and `fourdogs` PRs (or answer D-4) | E8.2, E8.3 | — |
 | Delete the Semaphore reset templates and `hermes/terminus/semaphore/guest-reset` | E5.4 | — |
