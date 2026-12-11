@@ -10,7 +10,7 @@ artifact_type: progress
 
 | Epic | Complete | Partial | Blocked | Not started | Cards |
 |---|---:|---:|---:|---:|---|
-| 1 | 2 | 0 | 0 | 1 | TB-16..TB-18 |
+| 1 | 3 | 0 | 0 | 0 | TB-16..TB-18 |
 | 2 | 1 | 0 | 0 | 3 | TB-19..TB-22 |
 | 3 | 0 | 0 | 0 | 2 | TB-23..TB-24 |
 | 4 | 0 | 0 | 0 | 5 | TB-25..TB-29 |
@@ -53,11 +53,13 @@ artifact_type: progress
 - E1.3 (TB-18): the 170 empty-guest-list runs explained and counted (40 smoke, 90 local-only input, 39 forced, 1 probe); receipt `artifacts/epic_1/E1.3_cycle_receipt.md`, findings `E1.3_findings.md`.
 - E4.1 (TB-25): SQLite lease store and state machine, 16 scoped tests; receipt `artifacts/epic_4/E4.1_cycle_receipt.md`.
 - E2.1 (TB-19): agent `GET /guests`, `GET /metrics`, bearer token (401 otherwise), 20 tests against a fake libvirt layer; receipt `artifacts/epic_2/E2.1_cycle_receipt.md`. Real `Virsh` layer not yet run on a live libvirt (E2.3/E2.4).
+- E1.2 (TB-17): the 30 failed sends were 3 episodes, each ended by a reset of the failing guest; 1 classified out of disk, 29 unproven (door lacked the check or version unknown). Health floor 10 GB free, reset on release under 20 GB (D-1.2-1, provisional); receipt `artifacts/epic_1/E1.2_cycle_receipt.md`, findings `E1.2_findings.md`.
 
 ## DISCOVERED
 
 - Actions run numbers already count CI runs, so the first release run will not be `0.1.1` by default (D-5); E4.4 records the real value.
 - E1.3: the 170 runs are not a cargo-guard bypass (the door counted their cargo); agents forced local with `RUN_TESTS_GUESTS=` per the STC-47 prefix rule and the smoke note. Fix lives in E5.3 (`--needs`), E7 (Xvfb in image), E10.1 (count rule); see findings.
+- E1.2: guest disks are 160 GiB now while `terminus.infra` says `disk_gb: 80`; owner to reconcile. The test door does not log why a send failed, so E4.3 and the agent must record it.
 
 ## Open blockers
 
