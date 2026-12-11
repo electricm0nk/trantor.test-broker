@@ -71,6 +71,10 @@ artifact_type: progress
 
 - Image `ghcr.io/electricm0nk/test-broker:0.1.1` built by release run 48818466340 (run number 1: it is per workflow). terminus.infra PR 372 merged (4 of 4 checks green): namespace, PVC, ExternalSecrets, Deployment, Service, cert, ingress, Argo app (auto-sync off), ServiceMonitor and 3 alerts. The promote job and Temporal ReleaseWorkflow did not run: repo secrets `TERMINUS_INFRA_TOKEN`, `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` are missing on this repo (owner step, exact commands in the receipt). Receipt: `artifacts/epic_4/E4.4_cycle_receipt.md`.
 
+### Cycle E4.4c - agent and Proxmox secret mounts (TB-28) complete
+
+- terminus.infra PR 376 (open, 4 of 4 checks green, not merged): ExternalSecrets `test-broker-agent` (token from `test-broker/agent`, url `http://10.0.0.8:8480`) and `test-broker-proxmox`, mounted read-only at `/run/broker-agent` and `/run/broker-proxmox`; env defaults already match. `external-secrets-policy` is not in code: owner must grant `hermes/data/test-broker/*` and metadata. E4.5 still needs a vm-runner ssh key (proposed `hermes/test-broker/vm-runner-ssh`) and ufw rules for guest ssh ports 2222/2223 for the k3s nodes. Receipt: `artifacts/epic_4/E4.4c_cycle_receipt.md`.
+
 ### Cycle E2.3 - terminus.infra: agent, deploy lock, ufw, scrape (TB-21) partial
 
 - terminus.infra PR 373 open, 5 checks green; role `lab_test_agent`, flock in `provision-guests.yml`, Vault token via AppRole, scrape `terminus-node`. Merge refused by the permission check (`gh pr merge 373 ...`, D-11 notwithstanding), so no deploy yet; card tagged `needs-todd` with the exact steps. Default-and-flag: agent code copied into the role; agent metrics ride the node exporter textfile; `images: []` so resets are refused until the overlay layout is matched. Receipt: `artifacts/epic_2/E2.3_cycle_receipt.md`.
