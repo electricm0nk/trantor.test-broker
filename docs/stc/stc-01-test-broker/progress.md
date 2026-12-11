@@ -50,6 +50,7 @@ artifact_type: progress
 ## DONE
 
 - E1.1 (TB-16): skeleton, CI green (run 48814489010), config schemas; receipt `artifacts/epic_1/E1.1_cycle_receipt.md`.
+- E4.1 (TB-25): SQLite lease store and state machine, 16 scoped tests; receipt `artifacts/epic_4/E4.1_cycle_receipt.md`.
 
 ## DISCOVERED
 
