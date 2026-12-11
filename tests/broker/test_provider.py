@@ -109,3 +109,18 @@ def test_setup_ssh_copies_an_open_key_to_a_private_file_and_warns_when_absent(tm
         assert health._SSH is None and "no ssh key" in caplog.text
     finally:
         health.setup_ssh(tmp_path / "absent")
+
+
+def test_guest_login_user_is_ubuntu_by_default_or_the_pool_setting_and_the_probe_uses_it():
+    a = FakeAgent()
+    ms = provider(a).machines()
+    assert {m.user for m in ms} == {"ubuntu"}
+    p = TerminusProvider(a.url, a.token, ROWS, {"codex": {**POOLS["codex"], "guest_user": "tester"}})
+    assert p.machines()[0].user == "tester"
+    calls = []
+    class R:
+        returncode, stdout = 0, "avail_kb=52428800\nwrite_ok=1\nstale_sync=0\nmarker_ok=1\n"
+    ssh_probe(p.machines()[0], "x", run=lambda argv, **kw: calls.append(argv) or R)
+    assert "tester@10.0.0.8" in calls[0]
+    ssh_probe(ms[0], "x", run=lambda argv, **kw: calls.append(argv) or R)
+    assert "ubuntu@10.0.0.8" in calls[1]

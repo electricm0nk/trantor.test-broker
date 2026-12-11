@@ -42,7 +42,7 @@ def test_host_join_registers_slots_as_free_machines_with_ssh_ports():
     assert code == 200
     assert [(r["name"], r["state"], r["tier"]) for r in L.s.all("SELECT * FROM machines ORDER BY name")] == [
         ("laptop-1-1", "free", "temporary"), ("laptop-1-2", "free", "temporary")]
-    assert h.ssh["laptop-1-2"] == {"host": "100.64.0.9", "ssh_port": 2301, "user": "vm-runner"}
+    assert h.ssh["laptop-1-2"] == {"host": "100.64.0.9", "ssh_port": 2301, "user": "ubuntu"}
 
 
 def test_host_join_validates_slots_and_size_and_refuses_a_second_join():

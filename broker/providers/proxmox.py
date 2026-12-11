@@ -87,7 +87,8 @@ class ProxmoxProvider(Provider):
 
     def _machine(self, v):
         pool = v["name"].split("-")[1] if v["name"].startswith("tb-") else None
-        return Machine(v["name"], "elastic", pool, self._ip(v) if v["status"] == "running" else "", 22, str(v["vmid"]))
+        return Machine(v["name"], "elastic", pool, self._ip(v) if v["status"] == "running" else "", 22, str(v["vmid"]),
+                       self.pools.get(pool, {}).get("guest_user", "ubuntu"))
 
     def machines(self):
         return [self._machine(v) for v in self._vms()]
@@ -118,7 +119,7 @@ class ProxmoxProvider(Provider):
             self._drop({"node": node, "vmid": vmid})   # never leave an unfenced clone behind
             raise
         self.idle_since[name] = self.clock()
-        return Machine(name, "elastic", pool, "", 22, str(vmid))
+        return Machine(name, "elastic", pool, "", 22, str(vmid), self.pools[pool].get("guest_user", "ubuntu"))
 
     def _confirm_fence(self, base):
         """Read the settings back; the fence counts only when Proxmox reports it."""
@@ -152,7 +153,7 @@ class ProxmoxProvider(Provider):
         host = self._ip(v)
         if not host or not self.banner(host, m.ssh_port):
             return Health(False, ("banner",))
-        return evaluate(True, self.probe(Machine(m.name, m.tier, m.pool, host, m.ssh_port, m.slot),
+        return evaluate(True, self.probe(Machine(m.name, m.tier, m.pool, host, m.ssh_port, m.slot, m.user),
                                          self.pools[m.pool]["marker"]))
 
     def sweep(self, leased):

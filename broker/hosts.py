@@ -48,7 +48,7 @@ class Hosts:
         for i, m in enumerate(machines):
             self.L.s.run("DELETE FROM machines WHERE name=?", m)   # a stale row from an earlier join
             self.L.add_machine(m, "temporary", "free")
-            self.ssh[m] = {"host": cfg["host"], "ssh_port": cfg["ssh_port_base"] + i, "user": cfg.get("user", "vm-runner")}
+            self.ssh[m] = {"host": cfg["host"], "ssh_port": cfg["ssh_port_base"] + i, "user": cfg.get("user", "ubuntu")}
         self.joined[name] = {"seen": self.L.clock(), "draining": False, "machines": machines}
         return 200, {"heartbeat": 30, "ttl": TTL_S, "machines": machines}
 

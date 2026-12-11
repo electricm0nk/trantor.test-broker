@@ -28,9 +28,13 @@ class TerminusProvider(Provider):
     def _guests(self):
         return {g["slot"]: g for g in self._call("GET", "/guests")}
 
+    def _user(self, pool):
+        return self.pools.get(pool, {}).get("guest_user", "ubuntu")
+
     def machines(self):
         guests = self._guests()
-        return [Machine(r["name"], "fast", guests.get(r["slot"], {}).get("image"), r["host"], r["ssh_port"], r["slot"])
+        return [Machine(r["name"], "fast", guests.get(r["slot"], {}).get("image"), r["host"], r["ssh_port"], r["slot"],
+                        r.get("user") or self._user(guests.get(r["slot"], {}).get("image")))
                 for r in self.rows]
 
     def health(self, m):

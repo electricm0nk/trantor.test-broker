@@ -143,3 +143,7 @@ artifact_type: progress
 
 - E2.3 (TB-21): `gh pr merge 373 -R electricm0nk/terminus.infra --squash --delete-branch` was refused by the session permission check (D-11 notwithstanding); the merge triggers `Deploy terminus KVM host`. Steps are in the PR comment and on the card.
 - E6.1 (TB-34): owner runs `APPLY=1 ops/owner/proxmox-datacenter-firewall.sh`, then `TEMPLATE=<vmid> ops/owner/proxmox-fence-proof.sh`. Gates E6.3 and E7.1.
+
+### Cycle E4.4e - guest login user is ubuntu (TB-28) complete
+
+- Defect: the broker used `vm-runner` (the Terminus host account) as the guests' login. Now `Machine.user` from the pool's `guest_user` (default `ubuntu`, validated); probe and lease response share it; temporary hosts keep their `user`. Vault path for the guest key is `hermes/test-broker/guest-ssh` (earlier entries and receipts saying `vm-runner-ssh` are superseded). terminus.infra PR 377 updated, checks green, not merged. 200 tests pass. Receipt: `artifacts/epic_4/E4.4e_cycle_receipt.md`.

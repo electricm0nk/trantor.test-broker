@@ -90,7 +90,7 @@ def make_server(leases, auth, machines, addr=("0.0.0.0", 8080), router=None, mon
                     return 409, {"reason": "starting" if starting else "no free machine", "starting": starting}
                 lid = leases.grant(m.name, req.get("kind", "other"), req.get("holder"), project)
                 return 200, {"lease": lid, "machine": m.name, "tier": m.tier,
-                             "ssh": {"host": m.host, "port": m.ssh_port, "user": "vm-runner"},
+                             "ssh": {"host": m.host, "port": m.ssh_port, "user": m.user},
                              "heartbeat": HEARTBEAT_S, "ttl": TTL_S, "cap": leases.s.one("SELECT cap FROM leases WHERE id=?", lid)["cap"]}
             free = leases.s.one("SELECT name, tier FROM machines WHERE state='free' ORDER BY tier, name")
             if free is None:
@@ -98,7 +98,7 @@ def make_server(leases, auth, machines, addr=("0.0.0.0", 8080), router=None, mon
                 return 409, {"reason": "no free machine", "starting": False}
             lid = leases.grant(free["name"], req.get("kind", "other"), req.get("holder"), project)
             ssh = {"host": machines[free["name"]]["host"], "port": machines[free["name"]]["ssh_port"],
-                   "user": machines[free["name"]].get("user", "vm-runner")}
+                   "user": machines[free["name"]].get("user", "ubuntu")}
             return 200, {"lease": lid, "machine": free["name"], "tier": free["tier"], "ssh": ssh,
                          "heartbeat": HEARTBEAT_S, "ttl": TTL_S,
                          "cap": leases.s.one("SELECT cap FROM leases WHERE id=?", lid)["cap"]}

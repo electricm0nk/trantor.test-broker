@@ -236,3 +236,9 @@ def test_wire_client_reported_sync_failure_quarantines_the_released_machine(inpr
     assert call(base, "DELETE", f"/lease/{lid}", {"sync_failed": True})[0] == 200
     states = {m["name"]: m["state"] for m in call(base, "GET", "/status")[1]["machines"]}
     assert states["test-01"] == "quarantine" and fast.resets == [("test-01", "codex")]
+
+
+def test_wire_lease_response_uses_the_machine_guest_user(inproc):
+    _b, base, _fast, _elastic = inproc
+    code, got = call(base, "POST", "/lease", {"kind": "build"})
+    assert code == 200 and got["ssh"]["user"] == "ubuntu"

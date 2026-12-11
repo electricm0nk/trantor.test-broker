@@ -16,6 +16,8 @@ def check_pools(doc: dict) -> list[str]:
         for t in p.get("tiers") or []:
             if t not in TIERS:
                 errs.append(f"pool {name}: unknown tier {t!r}")
+        if not isinstance(p.get("guest_user", "ubuntu"), str) or not p.get("guest_user", "ubuntu"):
+            errs.append(f"pool {name}: guest_user must be a non-empty login name")
         if not p.get("tiers"):
             errs.append(f"pool {name}: no tiers")
     for k, s in (doc.get("kinds") or {}).items():

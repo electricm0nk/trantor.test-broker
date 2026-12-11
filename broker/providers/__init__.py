@@ -10,6 +10,7 @@ class Machine:
     host: str
     ssh_port: int
     slot: str
+    user: str = "ubuntu"   # guest login; the pool's guest_user in config/pools.yml (default ubuntu)
 
 
 @dataclass(frozen=True)

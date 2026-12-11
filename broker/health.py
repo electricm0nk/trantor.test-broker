@@ -63,11 +63,11 @@ def setup_ssh(d):
     _SSH = {"key": path, "known_hosts": str(kh)}
 
 
-def ssh_probe(m, marker, user="vm-runner", run=subprocess.run):
+def ssh_probe(m, marker, run=subprocess.run):
     """One fixed remote script per check round; nothing a client sent reaches it. Marker comes from config/pools.yml."""
     keyed = ["-i", _SSH["key"], "-o", f"UserKnownHostsFile={_SSH['known_hosts']}", "-o", "StrictHostKeyChecking=yes",
              "-o", "IdentitiesOnly=yes"] if _SSH else []
-    argv = ["ssh", *keyed, "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-p", str(m.ssh_port), f"{user}@{m.host}",
+    argv = ["ssh", *keyed, "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-p", str(m.ssh_port), f"{m.user}@{m.host}",
             PROBE_SCRIPT.format(marker=marker)]
     r = run(argv, capture_output=True, text=True, timeout=30)
     if r.returncode != 0:

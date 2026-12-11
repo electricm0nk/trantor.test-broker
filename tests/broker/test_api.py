@@ -99,3 +99,19 @@ def test_api_log_and_responses_never_contain_a_token(api, caplog):
     assert caplog.text and "broker.api" in caplog.text
     for secret in [*TOKENS.values(), "wrong-token-value"]:
         assert secret not in caplog.text and not any(secret in b for b in bodies)
+
+
+def test_api_lease_ssh_user_is_ubuntu_unless_the_machine_configures_one(api):
+    base, _, _ = api
+    assert json.loads(call(base, "POST", "/lease", {"pools": ["codex"]})[1])["ssh"]["user"] == "ubuntu"
+    MACHINES["m1"]["user"] = "tester"
+    try:
+        L = Leases(Store(":memory:"), Clock())
+        L.add_machine("m1")
+        srv = make_server(L, Auth(TOKENS, POOLS), MACHINES, ("127.0.0.1", 0))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        out = call(f"http://127.0.0.1:{srv.server_port}", "POST", "/lease", {"pools": ["codex"]})[1]
+        srv.shutdown()
+    finally:
+        del MACHINES["m1"]["user"]
+    assert json.loads(out)["ssh"]["user"] == "tester"

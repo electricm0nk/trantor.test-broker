@@ -47,3 +47,10 @@ def test_rejects_budget_over_64_gib():
 
 def test_rejects_duplicate_machine():
     assert check_machines({"fast": [{"name": "a"}, {"name": "a"}]})
+
+
+def test_terminus_guest_user_is_ubuntu_and_validated():
+    assert {p["guest_user"] for p in POOLS["pools"].values()} == {"ubuntu"}
+    d = copy.deepcopy(POOLS)
+    d["pools"]["codex"]["guest_user"] = ""
+    assert any("guest_user" in e for e in check_pools(d))

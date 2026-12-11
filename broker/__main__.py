@@ -1,7 +1,7 @@
 """Run the broker: python -m broker.
 
 Env: BROKER_CONFIG (dir with pools.yml, machines.yml), BROKER_TOKEN_DIR (one file per project), BROKER_AGENT_DIR (files
-`token` and `url`: Vault hermes/test-broker/agent), BROKER_SSH_DIR (files `private_key`, `known_hosts`: Vault hermes/test-broker/vm-runner-ssh; default /run/broker-ssh,
+`token` and `url`: Vault hermes/test-broker/agent), BROKER_SSH_DIR (files `private_key`, `known_hosts`: Vault hermes/test-broker/guest-ssh; default /run/broker-ssh,
 absent means keyless probes), BROKER_PROXMOX_DIR (files `token_id`, `token_secret`, `api_url`,
 optional `pool`: Vault hermes/test-broker/proxmox; absent means no elastic tier), BROKER_DB, BROKER_PORT,
 BROKER_TICK_S (health loop interval, default 60).
