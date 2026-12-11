@@ -10,7 +10,7 @@ artifact_type: progress
 
 | Epic | Complete | Partial | Blocked | Not started | Cards |
 |---|---:|---:|---:|---:|---|
-| 1 | 1 | 0 | 0 | 2 | TB-16..TB-18 |
+| 1 | 2 | 0 | 0 | 1 | TB-16..TB-18 |
 | 2 | 0 | 0 | 0 | 4 | TB-19..TB-22 |
 | 3 | 0 | 0 | 0 | 2 | TB-23..TB-24 |
 | 4 | 0 | 0 | 0 | 5 | TB-25..TB-29 |
@@ -22,7 +22,7 @@ artifact_type: progress
 | 10 | 0 | 0 | 0 | 3 | TB-46..TB-48 |
 | 11 | 0 | 0 | 0 | 2 | TB-49..TB-50 |
 | 12 | 0 | 0 | 0 | 1 | TB-51 |
-| **Total** | **1** | **0** | **0** | **35** | |
+| **Total** | **2** | **0** | **0** | **34** | |
 
 ## Cycle log
 
@@ -45,15 +45,17 @@ artifact_type: progress
 
 ## TODO
 
-35 criteria (`epic-breakdown.md`).
+34 criteria (`epic-breakdown.md`).
 
 ## DONE
 
 - E1.1 (TB-16): skeleton, CI green (run 48814489010), config schemas; receipt `artifacts/epic_1/E1.1_cycle_receipt.md`.
+- E1.3 (TB-18): the 170 empty-guest-list runs explained and counted (40 smoke, 90 local-only input, 39 forced, 1 probe); receipt `artifacts/epic_1/E1.3_cycle_receipt.md`, findings `E1.3_findings.md`.
 
 ## DISCOVERED
 
 - Actions run numbers already count CI runs, so the first release run will not be `0.1.1` by default (D-5); E4.4 records the real value.
+- E1.3: the 170 runs are not a cargo-guard bypass (the door counted their cargo); agents forced local with `RUN_TESTS_GUESTS=` per the STC-47 prefix rule and the smoke note. Fix lives in E5.3 (`--needs`), E7 (Xvfb in image), E10.1 (count rule); see findings.
 
 ## Open blockers
 

@@ -1,0 +1,171 @@
+start	package	exit	cause	tree	command
+2026-12-06T06:59:20Z	stc45	1	smoke-no-display	stc45-main	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc45-e71 node scripts/ui-smoke/run.mjs --out /home/ubuntu/cargo-
+2026-12-06T07:41:45Z	stc45	1	smoke-no-display	stc45-main	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc45-e71 node scripts/ui-smoke/run.mjs --out /home/ubuntu/cargo-
+2026-12-06T07:45:41Z	stc45	1	smoke-no-display	stc45-main	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc45-e71 node scripts/ui-smoke/run.mjs --out /home/ubuntu/cargo-
+2026-12-06T07:56:43Z	stc45	1	smoke-no-display	stc45-main	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc45-e71 node scripts/ui-smoke/run.mjs --out /home/ubuntu/cargo-
+2026-12-06T08:00:32Z	stc45	1	smoke-no-display	stc45-main	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc45-e71 node scripts/ui-smoke/run.mjs --out /home/ubuntu/cargo-
+2026-12-06T08:05:26Z	stc45	1	smoke-no-display	stc45-main	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc45-e71 node scripts/ui-smoke/run.mjs --keep --out /home/ubuntu
+2026-12-06T08:09:28Z	stc45	0	smoke-no-display	stc45-main	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc45-e71 node scripts/ui-smoke/run.mjs --out /home/ubuntu/cargo-
+2026-12-06T08:13:23Z	stc45	1	smoke-no-display	stc45-main	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc45-e71 node scripts/ui-smoke/run.mjs --out /home/ubuntu/cargo-
+2026-12-06T09:08:48Z	stc45	0	smoke-no-display	stc45-main	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc45-e71 node scripts/ui-smoke/run.mjs --out /home/ubuntu/cargo-
+2026-12-06T10:05:20Z	stc45	0	smoke-no-display	stc45-main	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc45-e71 node scripts/ui-smoke/run.mjs --out /home/ubuntu/cargo-
+2026-12-06T23:50:36Z	stc46	0	forced-no-named-input	stc46-rules	python3 -m unittest -v scripts/tests/test_pack_formula_grammar.py scripts/tests/test_pack_build_steps.py
+2026-12-07T01:46:06Z	other	0	probe	tranche-47	true
+2026-12-07T02:20:14Z	other	0	forced-no-named-input	tranche-47	bash -c cd apps/desktop && npm test
+2026-12-07T02:38:34Z	stc47	101	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast -p codex-ingest --test pcg_import_parity
+2026-12-07T02:42:04Z	stc47	101	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast -p codex-ingest --test pcg_import_parity
+2026-12-07T02:43:05Z	stc47	101	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast -p codex-ingest --test pcg_import_parity
+2026-12-07T02:43:56Z	stc47	101	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast --manifest-path apps/desktop/src-tauri/Cargo.toml --bin codex-desktop -- --
+2026-12-07T02:49:16Z	stc46	0	local-only-input	stc46-checker	python3 -m unittest -v scripts/tests/test_pack_build_steps.py scripts/tests/test_pack_example.py scripts/tests
+2026-12-07T04:06:33Z	stc47	101	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast -p codex-ingest
+2026-12-07T04:18:35Z	stc47	101	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast --manifest-path apps/desktop/src-tauri/Cargo.toml --bin codex-desktop -- --
+2026-12-07T04:57:24Z	stc47	101	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast -p codex-ingest
+2026-12-07T05:30:27Z	stc47	101	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast -p codex-ingest --test pcg_import_parity
+2026-12-07T05:30:53Z	stc47	101	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast --manifest-path apps/desktop/src-tauri/Cargo.toml --bin codex-desktop -- --
+2026-12-07T06:00:23Z	stc47	0	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast -p codex-ingest --test pcg_import_parity
+2026-12-07T06:00:49Z	stc47	0	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast --manifest-path apps/desktop/src-tauri/Cargo.toml --bin codex-desktop -- --
+2026-12-07T06:46:53Z	stc47	0	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast -p codex-ingest --test pcg_import_parity
+2026-12-07T06:47:18Z	stc47	0	local-only-input	stc47-cmp	cargo test --locked --no-fail-fast --manifest-path apps/desktop/src-tauri/Cargo.toml --bin codex-desktop -- --
+2026-12-07T11:45:13Z	stc47	101	local-only-input	stc47-cmp	cargo test --locked -p codex-ingest --test pcg_import_parity
+2026-12-07T11:45:54Z	stc47	101	local-only-input	stc47-cmp	bash -c cd apps/desktop/src-tauri && cargo test --locked pcg_import_parity_desktop -- --include-ignored
+2026-12-07T11:46:02Z	stc47	0	local-only-input	stc47-mix	cargo test --locked --lib -- --ignored --exact rules_core::pilot_compute::multiclass_fold::tests::every_census
+2026-12-07T11:50:39Z	stc47	0	local-only-input	stc47-mix	cargo run --locked --quiet --bin class_census -- --json /home/ubuntu/cargo-target/stc47-handoff/B1/e4.2/census
+2026-12-07T12:57:10Z	stc47	0	forced-no-named-input	stc47-cmp	bash scripts/verify.sh --quick
+2026-12-07T12:57:13Z	stc47	0	forced-no-named-input	stc47-cmp	bash scripts/verify.sh --local --quick --data-unchanged
+2026-12-07T13:01:06Z	stc47	0	forced-no-named-input	stc47-mix	cargo test --locked -- --ignored --exact character_hub::tests::level_up_options_name_the_engines_mix_refusal_b
+2026-12-07T13:05:23Z	stc47	101	local-only-input	stc47-mix	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex_desktop -- --include-ignored character_hu
+2026-12-07T13:05:36Z	stc47	0	local-only-input	stc47-mix	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop -- --include-ignored character_hu
+2026-12-07T14:29:31Z	stc46	0	smoke-no-display	stc46-import	dbus-run-session -- /tmp/claude-1000/s/176615455030/scratchpad/gk/run_with_keyring.sh bash -c cd apps/desktop/
+2026-12-07T14:37:43Z	stc46	101	local-only-input	stc46-engine	cargo test --locked -p formula-sheet rows_
+2026-12-07T14:38:01Z	stc46	0	smoke-no-display	stc46-import	dbus-run-session -- /tmp/claude-1000/s/176615455030/scratchpad/gk/run_with_keyring.sh bash -c cd apps/desktop/
+2026-12-07T14:39:25Z	stc46	0	local-only-input	stc46-engine	cargo test --locked -p formula-sheet rows_
+2026-12-07T14:41:29Z	stc46	0	smoke-no-display	stc46-import	dbus-run-session -- /tmp/claude-1000/s/176615455030/scratchpad/gk/run_with_keyring.sh bash -c cd apps/desktop/
+2026-12-07T14:42:38Z	stc46	0	local-only-input	stc46-engine	bash scripts/verify.sh --local --only packs-full
+2026-12-07T14:47:30Z	stc46	0	local-only-input	stc46-engine	cargo test --locked -p formula-sheet
+2026-12-07T14:47:33Z	stc46	101	local-only-input	stc46-engine	cargo test --locked -p formula-sheet --test rows rows_pack_a -- --ignored
+2026-12-07T15:09:56Z	stc47	0	local-only-input	stc47-ingest	cargo test --locked --no-fail-fast -p codex-ingest --test pcg_import_parity
+2026-12-07T15:14:54Z	stc47	0	local-only-input	stc47-ingest	cargo test --locked --no-fail-fast --manifest-path apps/desktop/src-tauri/Cargo.toml --bin codex-desktop -- --
+2026-12-07T15:19:33Z	stc46	101	forced-no-named-input	stc46-import	cargo test --locked --bin codex-desktop packs::
+2026-12-07T15:19:45Z	stc46	101	forced-no-named-input	stc46-import	bash -c cd apps/desktop/src-tauri && cargo test --locked packs::
+2026-12-07T15:23:47Z	stc46	101	forced-no-named-input	stc46-import	bash -c cd apps/desktop/src-tauri && cargo test --locked packs::
+2026-12-07T15:26:00Z	stc46	0	forced-no-named-input	stc46-import	bash -c cd apps/desktop/src-tauri && cargo test --locked packs:: -- --nocapture
+2026-12-07T15:32:50Z	stc46	0	forced-no-named-input	stc46-import	bash -c cd apps/desktop/src-tauri && cargo clippy --locked --tests
+2026-12-07T15:48:29Z	stc46	0	local-only-input	stc46-import	bash -c cd apps/desktop/src-tauri && cargo test --locked --test packaged_resources
+2026-12-07T15:56:34Z	stc46	0	forced-no-named-input	stc46-import	bash -c cd apps/desktop && npm run typecheck && npm test -- packs
+2026-12-07T16:09:03Z	stc46	0	forced-no-named-input	stc46-import	bash -c cd apps/desktop && npm run typecheck && npm test -- packs
+2026-12-07T16:12:10Z	stc46	1	smoke-no-display	stc46-import	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46-import node scripts/ui-smoke/run.mjs --only settings-tab-pa
+2026-12-07T16:15:42Z	stc47	101	local-only-input	stc47-sf-sheet	cargo test --locked --bin codex-desktop choice_census -- --include-ignored --nocapture
+2026-12-07T16:25:44Z	stc46	0	smoke-no-display	stc46-import	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46-import node scripts/ui-smoke/run.mjs --only settings-tab-pa
+2026-12-07T16:27:02Z	stc47	0	local-only-input	stc47-sf-sheet	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop choice_census -- --include-ignore
+2026-12-07T16:29:49Z	stc46	0	smoke-no-display	stc46-import	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46-import node scripts/ui-smoke/run.mjs --only settings-tab-pa
+2026-12-07T16:36:20Z	stc47	101	local-only-input	stc47-ingest	cargo test --locked -p codex-ingest --test pcg_import_parity
+2026-12-07T16:50:49Z	stc47	101	local-only-input	stc47-ingest	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop -- --include-ignored custom_item_
+2026-12-07T17:10:23Z	stc47	0	local-only-input	stc47-spells	python3 scripts/slow_tier.py run root
+2026-12-07T17:10:23Z	stc47	101	local-only-input	stc47-cmp	bash -c cd apps/desktop/src-tauri && cargo test --locked pcg_import_parity_desktop -- --include-ignored
+2026-12-07T17:23:43Z	stc46	0	forced-no-named-input	stc46-import	bash -c cd apps/desktop/src-tauri && cargo test --locked packs:: && cargo clippy --locked --tests
+2026-12-07T17:41:59Z	stc47	101	forced-no-named-input	stc47-ingest	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop -- --include-ignored custom_item_
+2026-12-07T17:46:21Z	stc46	1	smoke-no-display	stc46-import	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46e5mc node scripts/ui-smoke/run.mjs --only landing-lists-pack
+2026-12-07T18:03:22Z	stc46	1	smoke-no-display	stc46-import	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46e5mc node scripts/ui-smoke/run.mjs --only landing-lists-pack
+2026-12-07T18:05:13Z	stc47	101	local-only-input	stc47-cmp	cargo test --locked -p codex-ingest --test pcg_import_parity
+2026-12-07T18:12:35Z	stc47	0	local-only-input	stc47-cmp	bash -c cargo test --locked -p codex-ingest --test pcg_import_parity && cd apps/desktop/src-tauri && cargo tes
+2026-12-07T18:32:36Z	stc47	1	local-only-input	stc47-spells	python3 scripts/slow_tier.py run desktop
+2026-12-07T19:00:04Z	stc46	1	smoke-no-display	stc46-import	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46e5mc node scripts/ui-smoke/run.mjs --only landing-render,lan
+2026-12-07T19:09:37Z	stc46	0	forced-no-named-input	stc46-packa	python3 -m unittest scripts/tests/test_pack_build_steps.py scripts/tests/test_pack_formula_grammar.py
+2026-12-07T19:19:41Z	stc46	101	local-only-input	stc46-checker	cargo test --locked -p codex-pack --test check_binary
+2026-12-07T19:20:20Z	stc46	0	smoke-no-display	stc46-import	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46e5mc node scripts/ui-smoke/run.mjs --only landing-render,lan
+2026-12-07T19:22:05Z	stc46	0	local-only-input	stc46-checker	cargo test --locked -p codex-pack
+2026-12-07T19:30:27Z	stc46	101	local-only-input	stc46-checker	cargo test --locked -p codex-pack --test check_binary
+2026-12-07T19:30:36Z	stc46	0	forced-no-named-input	stc46-import	bash /tmp/claude-1000/s/176615455030/scratchpad/redgreen.sh
+2026-12-07T19:30:44Z	stc46	0	local-only-input	stc46-checker	cargo test --locked -p codex-pack
+2026-12-07T19:31:16Z	stc46	0	local-only-input	stc46-checker	bash scripts/verify.sh --local --only packs-full
+2026-12-07T19:33:17Z	stc47	0	local-only-input	stc47-ingest	cargo test --locked -p codex-ingest --test pcg_import_parity
+2026-12-07T19:34:18Z	stc47	0	local-only-input	stc47-ingest	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop -- --include-ignored pcg_import_p
+2026-12-07T19:37:15Z	stc46	0	smoke-no-display	stc46-import	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46e5mc node scripts/ui-smoke/run.mjs --only landing-drops-pack
+2026-12-07T19:39:24Z	stc46	0	local-only-input	stc46-engine	cargo test --locked -p formula-sheet --test rows rows_pack_a -- --ignored
+2026-12-07T19:39:31Z	stc46	0	local-only-input	stc46-engine	cargo test --locked -p formula-sheet --test rows rows_pack_a -- --ignored --nocapture
+2026-12-07T19:40:02Z	stc46	101	local-only-input	stc46-engine	cargo test --locked -p formula-sheet --test rows rows_pack_a -- --ignored --nocapture
+2026-12-07T19:40:18Z	stc46	0	local-only-input	stc46-engine	bash scripts/verify.sh --local --only packs-full
+2026-12-07T19:45:04Z	stc46	0	forced-no-named-input	stc46-packa	python3 -m unittest scripts/tests/test_pack_build_steps.py scripts/tests/test_pack_formula_grammar.py
+2026-12-07T19:45:15Z	stc46	0	forced-no-named-input	stc46-import	bash -c cd apps/desktop && npm run typecheck && npm test
+2026-12-07T19:46:25Z	stc46	0	local-only-input	stc46-engine	cargo build --locked -p codex-pack --bin codex-pack-check
+2026-12-07T19:48:52Z	stc46	0	local-only-input	stc46-engine	cargo test --locked -p formula-sheet --test rows -- --ignored --nocapture
+2026-12-07T19:54:55Z	stc46	0	local-only-input	stc46-engine	python3 -m unittest scripts/tests/test_pack_build_steps.py scripts/tests/test_pack_example.py scripts/tests/te
+2026-12-07T20:06:51Z	stc46	0	forced-no-named-input	stc46-packa	python3 -m unittest scripts/tests/test_pack_build_steps.py scripts/tests/test_pack_formula_grammar.py
+2026-12-07T20:06:52Z	stc46	0	local-only-input	stc46-packa	cargo test --locked -p formula-sheet --test rows rows_pack_a -- --ignored --nocapture
+2026-12-07T22:15:51Z	stc46	0	local-only-input	stc46-engine	cargo test --locked -p formula-sheet --test rows -- --ignored
+2026-12-07T22:58:42Z	stc46	0	local-only-input	stc46-packa	cargo test --locked -p formula-sheet --test rows -- --ignored --nocapture
+2026-12-07T23:27:35Z	stc46	101	forced-no-named-input	stc46-character	bash -c cd apps/desktop/src-tauri && cargo test --locked pack_print_example 2>&1
+2026-12-07T23:41:28Z	stc46	0	forced-no-named-input	stc46-character	bash -c cd apps/desktop/src-tauri && cargo test --locked pack_print_example 2>&1
+2026-12-08T00:05:12Z	stc46	0	local-only-input	stc46-import	bash -c cd apps/desktop/src-tauri && cargo test --locked packs::github::tests::real_pull_of_a_private_pack_rep
+2026-12-08T01:00:14Z	stc46	0	smoke-no-display	stc46-import	bash -c cd apps/desktop && node scripts/ui-smoke/run.mjs --only landing-render
+2026-12-08T01:04:06Z	stc46	0	smoke-no-display	stc46-import	bash -c cd apps/desktop && node scripts/ui-smoke/run.mjs --only landing-render
+2026-12-08T01:06:18Z	stc46	0	smoke-no-display	stc46-import	bash -c cd apps/desktop && node scripts/ui-smoke/run.mjs --only landing-render
+2026-12-08T01:10:11Z	stc46	0	forced-no-named-input	stc46-import	bash -c cd apps/desktop && npm test -- launchWindowWait
+2026-12-09T11:49:17Z	stc46	1	smoke-no-display	stc46-import	node scripts/ui-smoke/lib/launchWindowWait.test.mjs
+2026-12-09T11:49:23Z	stc46	0	smoke-no-display	stc46-import	node apps/desktop/scripts/ui-smoke/lib/launchWindowWait.test.mjs
+2026-12-09T11:51:29Z	stc46	0	local-only-input	stc46-checker	cargo test --locked -p codex-pack --test doc_rules
+2026-12-09T11:51:56Z	stc46	0	local-only-input	stc46-engine	cargo test --locked -p formula-sheet rows_
+2026-12-09T11:52:51Z	stc46	0	local-only-input	stc46-checker	cargo test --locked -p codex-pack --test doc_rules
+2026-12-09T11:53:10Z	stc46	0	local-only-input	stc46-checker	cargo test --locked -p codex-pack --test doc_rules
+2026-12-09T11:53:25Z	stc46	0	local-only-input	stc46-engine	bash scripts/verify.sh --local --only packs-full
+2026-12-09T11:53:28Z	stc46	0	local-only-input	stc46-checker	cargo test --locked -p codex-pack
+2026-12-09T12:03:22Z	stc46	2	forced-no-named-input	stc46-main	bash scripts/verify.sh --local --quick --data-unchanged
+2026-12-09T12:03:29Z	stc46	0	local-only-input	stc46-import	bash -c cd apps/desktop/src-tauri && cargo clippy --locked --tests 2>&1 | tail -5 && cargo test --locked --tes
+2026-12-09T12:15:28Z	stc46	0	smoke-no-display	stc46-character	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46-character-e62 node scripts/ui-smoke/run.mjs --only pack-bui
+2026-12-09T12:34:37Z	stc46	1	forced-no-named-input	stc46-character	bash -c cd apps/desktop && npm run typecheck && npm test
+2026-12-09T12:40:06Z	stc46	0	forced-no-named-input	stc46-character	bash -c cd apps/desktop && npm run typecheck && npm test
+2026-12-09T12:59:36Z	stc46	0	smoke-no-display	stc46-character	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46-character-e66 node scripts/ui-smoke/run.mjs --only pack-she
+2026-12-09T13:17:02Z	stc46	101	local-only-input	stc46-character	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop packs::character::tests::pack_a_c
+2026-12-09T13:18:39Z	stc46	101	local-only-input	stc46-character	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop packs::character::tests::pack_a_c
+2026-12-09T13:21:07Z	stc46	101	local-only-input	stc46-character	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop packs::character::tests::pack_a_c
+2026-12-09T13:21:38Z	stc46	101	local-only-input	stc46-character	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop packs::character::tests::pack_a_c
+2026-12-09T13:23:18Z	stc46	101	local-only-input	stc46-character	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop packs::character::tests::pack_a_c
+2026-12-09T13:24:58Z	stc46	0	local-only-input	stc46-character	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop packs::character::tests::pack_a_c
+2026-12-09T13:26:44Z	stc46	0	local-only-input	stc46-character	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop packs::character::tests::pack_a_c
+2026-12-09T13:27:19Z	stc46	101	local-only-input	stc46-character	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop packs::character::tests::pack_a_c
+2026-12-09T13:28:33Z	stc46	101	local-only-input	stc46-character	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop packs::character::tests::pack_a_c
+2026-12-09T14:17:59Z	stc46	0	smoke-no-display	stc46-character	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46e6mc node scripts/ui-smoke/run.mjs --only settings-tab-packs
+2026-12-09T14:44:39Z	stc47	0	local-only-input	stc47-ingest	cargo test --locked -p codex-ingest --test pcg_import_parity
+2026-12-09T14:46:19Z	stc47	0	local-only-input	stc47-ingest	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop -- --include-ignored custom_item_
+2026-12-09T16:04:36Z	stc46	1	smoke-no-display	stc46-character	bash -c cd apps/desktop && IDS=$(python3 -c " import json,re pat=re.compile(r\"^(landing-render|landing-rulese
+2026-12-09T16:24:58Z	stc46	1	smoke-no-display	stc46-character	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46e6mc3 node scripts/ui-smoke/run.mjs --only sheet-print-dialo
+2026-12-09T16:30:44Z	stc46	0	smoke-no-display	stc46-character	bash -c cd apps/desktop && CODEX_REPO_ROOT="$(git rev-parse --show-toplevel)" RUN_DESKTOP_AGENT=stc46e6mc4 nod
+2026-12-09T16:49:09Z	stc46	254	forced-no-named-input	stc46-character	npm test -- packs/build/packPrint
+2026-12-09T16:49:13Z	stc46	1	forced-no-named-input	stc46-character	bash -c cd apps/desktop && npm test -- packs/build/packPrint
+2026-12-09T16:49:42Z	stc46	0	forced-no-named-input	stc46-character	bash -c cd apps/desktop && npm test -- packs/build/ && npm run typecheck
+2026-12-09T16:51:26Z	stc46	0	smoke-no-display	stc46-character	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46-e67 node scripts/ui-smoke/run.mjs --only pack-print-example
+2026-12-09T16:55:46Z	stc46	0	forced-no-named-input	stc46-character	bash -c cd apps/desktop && npm run typecheck && npm test
+2026-12-09T17:14:34Z	stc46	0	smoke-no-display	stc46-character	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46-e68 node scripts/ui-smoke/run.mjs --only pack-reopen-exampl
+2026-12-09T17:34:42Z	stc46	0	smoke-no-display	stc46-character	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46-e68 node scripts/ui-smoke/run.mjs --only pack-reopen-exampl
+2026-12-09T17:46:46Z	stc46	0	smoke-no-display	stc46-character	bash -c cd apps/desktop && RUN_DESKTOP_AGENT=stc46-e68 node scripts/ui-smoke/run.mjs --only pack-reopen-exampl
+2026-12-09T18:36:30Z	stc47	101	local-only-input	stc47-skills	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop -- --include-ignored specialt pcg
+2026-12-09T18:42:01Z	stc46	0	smoke-no-display	stc46-main	bash -c source scripts/compile-cache.sh; cd apps/desktop && CODEX_REPO_ROOT=/home/ubuntu/workspace/repos/codex
+2026-12-09T18:47:04Z	stc46	0	forced-no-named-input	stc46-main	bash /tmp/claude-1000/s/865584682737/scratchpad/g7.HZZN/run.sh
+2026-12-09T19:28:11Z	stc47	0	smoke-no-display	stc47-ingest	bash -c cd apps/desktop && node scripts/ui-smoke/run.mjs --only import-pcg-sf-player-made-item,import-pcg-sf-p
+2026-12-09T19:43:11Z	stc46	0	forced-no-named-input	stc46-main	bash -c type -P cargo | sed "s#.*/cargo-standin[^/]*/#<stand-in>/#"; cargo --version; echo "door exit=$?"
+2026-12-09T19:46:15Z	stc47	0	local-only-input	stc47-skills	cargo test --locked -p codex-ingest --test pcg_import_parity -- --include-ignored
+2026-12-09T20:16:39Z	stc47	0	smoke-no-display	stc47-ingest	bash -c cd apps/desktop && node scripts/ui-smoke/run.mjs --only import-pcg-sf-player-made-item,import-pcg-sf-p
+2026-12-09T20:27:34Z	stc47	0	forced-no-named-input	stc47-sf-drone	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop a_drone_with_resistance
+2026-12-09T20:32:48Z	stc47	0	smoke-no-display	stc47-ingest	bash -c cd apps/desktop && node scripts/ui-smoke/run.mjs --only import-pcg-sf-player-made-item,import-pcg-sf-p
+2026-12-09T20:39:52Z	stc47	0	local-only-input	stc47-ingest	cargo test --locked -p codex-ingest --test pcg_import_parity
+2026-12-09T20:40:33Z	stc47	0	local-only-input	stc47-ingest	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop -- --include-ignored pcg_import_p
+2026-12-09T21:19:26Z	stc47	0	local-only-input	stc47-sf-drone	bash -c cd apps/desktop/src-tauri && PCG_PARITY_OUT=/home/ubuntu/cargo-target/stc47-handoff/B3/e6.4a/parity ca
+2026-12-09T21:42:28Z	stc46	0	local-only-input	stc46-main	bash scripts/verify.sh --release
+2026-12-09T21:53:16Z	stc47	0	local-only-input	stc47-sf-drone	bash -c PCG_PARITY_OUT=/home/ubuntu/cargo-target/stc47-handoff/B3/e6.4a/parity cargo test --locked -p codex-in
+2026-12-09T22:37:42Z	stc47	0	local-only-input	stc47-spells	cargo test --locked -p codex-ingest --test pcg_import_parity
+2026-12-09T22:38:44Z	stc47	101	local-only-input	stc47-spells	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop -- --include-ignored pcg_import_p
+2026-12-10T02:23:42Z	stc47	0	local-only-input	stc47-sf-drone	bash -c cd apps/desktop/src-tauri && PCG_PARITY_OUT=/home/ubuntu/cargo-target/stc47-handoff/B3/e6.4a/parity-fi
+2026-12-10T02:58:01Z	stc47	0	local-only-input	stc47-sf-drone	bash -c PCG_PARITY_OUT=/home/ubuntu/cargo-target/stc47-handoff/B3/e6.4a/parity-fix cargo test --locked -p code
+2026-12-10T03:54:06Z	stc47	0	local-only-input	stc47-mix	env MULTICLASS_MEMBERS_OUT=/home/ubuntu/workspace/repos/codex/.worktrees/stc47-mix/docs/stc/stc-47-pcgen-impor
+2026-12-10T03:58:14Z	stc47	0	local-only-input	stc47-mix	bash -c cd apps/desktop/src-tauri && CODEX_REPO_ROOT=/home/ubuntu/workspace/repos/codex/.worktrees/stc47-mix C
+2026-12-10T05:48:16Z	stc47	0	local-only-input	stc47-monster	bash -c cargo run --release --locked -p codex-ingest --bin sheet_rule_convert -- --write && cargo run --releas
+2026-12-10T06:31:06Z	stc47	0	forced-no-named-input	stc47-monster	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop every_offered_monster_race_agrees
+2026-12-10T06:33:36Z	stc47	143	forced-no-named-input	stc47-monster	bash -c cd apps/desktop/src-tauri && cargo test --locked --no-fail-fast
+2026-12-10T06:34:30Z	stc47	101	forced-no-named-input	stc47-monster	bash -c cd apps/desktop/src-tauri && cargo test --locked --no-fail-fast
+2026-12-10T06:45:57Z	stc47	0	forced-no-named-input	stc47-monster	cargo test --locked --no-fail-fast
+2026-12-10T06:51:59Z	stc47	0	local-only-input	stc47-monster	cargo test --locked --no-fail-fast -p codex-ingest
+2026-12-10T07:16:59Z	stc47	101	local-only-input	stc47-monster	bash -c cd apps/desktop/src-tauri && PCG_PARITY_OUT=/home/ubuntu/cargo-target/stc47-handoff/B4/e5.1/parity car
+2026-12-10T07:53:25Z	stc47	0	local-only-input	stc47-monster	bash -c PCG_PARITY_OUT=/home/ubuntu/cargo-target/stc47-handoff/B4/e5.1/parity cargo test --locked -p codex-ing
+2026-12-10T07:55:31Z	stc47	0	forced-no-named-input	stc47-monster	bash -c cd apps/desktop/src-tauri && cargo test --locked --bin codex-desktop a_monster_race_holds_its_racial_h
+2026-12-10T12:30:50Z	stc47	0	forced-no-named-input	stc47-mix	bash scripts/verify.sh --local
+2026-12-10T16:46:03Z	stc47	0	forced-no-named-input	stc47-batch1	bash -c cd apps/desktop/src-tauri && cargo test --locked --no-run
