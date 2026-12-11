@@ -90,6 +90,10 @@ artifact_type: progress
 
 - `test-image/` for codex: codex PR 446 (checks green, owner merge pending); tools/warm-up unrun until E7.3's build. Receipt: `artifacts/epic_7/E7.2_cycle_receipt.md`.
 
+### Cycle E5.1 - codex run_tests.sh shadow mode (TB-30) partial
+
+- codex PR 445 (branch `tb-stc01-5.1`) open, 5 of 5 checks green, not merged: owner merge (D-4). `run_tests.sh` reads the broker's `GET /status` in the background (5 s timeout, token from `TEST_BROKER_TOKEN_FILE`) and records `shadow.would_grant` beside the lock files' choice; broker down or URL unset changes nothing; `RUN_TESTS_GUESTS` set empty is logged as `forced_empty` and counted in `--usage`. 20 door tests pass. Default-and-flag: GET /status instead of POST /lease (no dry-run exists; a lease would take and reset a machine). Receipt: `artifacts/epic_5/E5.1_cycle_receipt.md`.
+
 ## TODO
 
 33 criteria (`epic-breakdown.md`).
@@ -124,6 +128,8 @@ artifact_type: progress
 - E7.1: the Proxmox API token cannot export a VM disk, so the builder needs a host-level credential (`PVE_SSH`) for `qm`, `pvesm path`, `qemu-img`; owner decision, listed in `builder/README.md`. Fourdogs is one image fed by three repos (`extra_repos` in `images.yml`).
 
 ## Open blockers
+
+- E5.1 (TB-30): owner merges codex PR 445 into `develop`, then sets `TEST_BROKER_URL` and `TEST_BROKER_TOKEN_FILE` in `~/.config/codex/test-guests.env` on Hermes.
 
 - E7.2 (TB-38): owner merges codex PR 446: `gh pr merge 446 -R electricm0nk/codex --squash`.
 
