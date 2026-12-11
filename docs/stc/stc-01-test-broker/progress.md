@@ -10,7 +10,7 @@ artifact_type: progress
 
 | Epic | Complete | Partial | Blocked | Not started | Cards |
 |---|---:|---:|---:|---:|---|
-| 1 | 0 | 0 | 0 | 3 | TB-16..TB-18 |
+| 1 | 1 | 0 | 0 | 2 | TB-16..TB-18 |
 | 2 | 0 | 0 | 0 | 4 | TB-19..TB-22 |
 | 3 | 0 | 0 | 0 | 2 | TB-23..TB-24 |
 | 4 | 0 | 0 | 0 | 5 | TB-25..TB-29 |
@@ -22,7 +22,7 @@ artifact_type: progress
 | 10 | 0 | 0 | 0 | 3 | TB-46..TB-48 |
 | 11 | 0 | 0 | 0 | 2 | TB-49..TB-50 |
 | 12 | 0 | 0 | 0 | 1 | TB-51 |
-| **Total** | **0** | **0** | **0** | **36** | |
+| **Total** | **1** | **0** | **0** | **35** | |
 
 ## Cycle log
 
@@ -45,15 +45,15 @@ artifact_type: progress
 
 ## TODO
 
-All 36 criteria (`epic-breakdown.md`).
+35 criteria (`epic-breakdown.md`).
 
 ## DONE
 
-(none)
+- E1.1 (TB-16): skeleton, CI green (run 48814489010), config schemas; receipt `artifacts/epic_1/E1.1_cycle_receipt.md`.
 
 ## DISCOVERED
 
-(none)
+- Actions run numbers already count CI runs, so the first release run will not be `0.1.1` by default (D-5); E4.4 records the real value.
 
 ## Open blockers
 
