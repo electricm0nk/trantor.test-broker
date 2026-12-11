@@ -66,6 +66,7 @@ artifact_type: progress
 - E2.2 (TB-20): agent `POST /guests/<slot>/reset` (image or null = blank), `GET /jobs/<id>`, 409 on deploy lock or running reset, 400 on unapproved image; 25 tests in the criterion's `-k` selection, 40 in `tests/agent`; receipt `artifacts/epic_2/E2.2_cycle_receipt.md`. Not run on live libvirt (E2.3/E2.4). Pre-existing: `ruff check .` flags 3 items in E1.3's `classify.py` artifact.
 - E9.1 (TB-43): `python -m agent.join join|drain`, fence self-check, heartbeat 30 s, drain; 18 tests in the criterion's `-k` selection, 58 in `tests/agent`; receipt `artifacts/epic_9/E9.1_cycle_receipt.md`. Default-and-flag broker contract for E9.2 is in the receipt notes (PUT reply carries `leases`). Not run on a live laptop (E9.3).
 - E4.3 (TB-27): terminus provider, health checks, quarantine with one reset, routing, idle shut-off; receipt `artifacts/epic_4/E4.3_cycle_receipt.md`. Router/Monitor not yet called by the API or a loop.
+- E9.2 (TB-44): `broker/hosts.py` registry (join/heartbeat/drain/leave, 90 s expiry ends leases, median-seconds scoring per image); 9 tests in the criterion's `-k` selection, 61 in `tests/broker`; receipt `artifacts/epic_9/E9.2_cycle_receipt.md`. Default-and-flag: approval row holds `token_sha256`, slots are tier `temporary` machines. Not yet routed by `api.py` or `routing.py`.
 
 ## DISCOVERED
 
@@ -73,6 +74,7 @@ artifact_type: progress
 - E1.3: the 170 runs are not a cargo-guard bypass (the door counted their cargo); agents forced local with `RUN_TESTS_GUESTS=` per the STC-47 prefix rule and the smoke note. Fix lives in E5.3 (`--needs`), E7 (Xvfb in image), E10.1 (count rule); see findings.
 - E1.2: guest disks are 160 GiB now while `terminus.infra` says `disk_gb: 80`; owner to reconcile. The test door does not log why a send failed, so E4.3 and the agent must record it.
 - E4.3: follow-ups outside its file list: wire Router/Monitor into broker/api.py and a 60 s loop; add `broker.providers` to pyproject `packages`; fold the quarantine edges into leases.py TRANSITIONS; the broker needs an ssh key for the guests (probe untested live).
+- E9.2: follow-ups outside its file list, needed before E9.3: `broker/api.py` routes `/hosts` to `broker.hosts.handle` before the project-token check, calls `Hosts.sweep()` in its loop, merges `Hosts.ssh` into its machine map, feeds `Hosts.record_run`; `Router` treats tier `temporary` as a third tier using `Hosts.order`; `config/check.py` validates `temporary_hosts`.
 
 ## Open blockers
 
