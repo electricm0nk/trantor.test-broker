@@ -60,6 +60,7 @@ artifact_type: progress
 - E1.2 (TB-17): the 30 failed sends were 3 episodes, each ended by a reset of the failing guest; 1 classified out of disk, 29 unproven (door lacked the check or version unknown). Health floor 10 GB free, reset on release under 20 GB (D-1.2-1, provisional); receipt `artifacts/epic_1/E1.2_cycle_receipt.md`, findings `E1.2_findings.md`.
 - E8.1 (TB-40): `lab-lease run|status` single-file client, 4 tests against a real broker and a stand-in ssh; any non-200 from the broker runs locally (default-and-flag); receipt `artifacts/epic_8/E8.1_cycle_receipt.md`. Not yet run against a real guest (E8.2).
 - E2.2 (TB-20): agent `POST /guests/<slot>/reset` (image or null = blank), `GET /jobs/<id>`, 409 on deploy lock or running reset, 400 on unapproved image; 25 tests in the criterion's `-k` selection, 40 in `tests/agent`; receipt `artifacts/epic_2/E2.2_cycle_receipt.md`. Not run on live libvirt (E2.3/E2.4). Pre-existing: `ruff check .` flags 3 items in E1.3's `classify.py` artifact.
+- E9.1 (TB-43): `python -m agent.join join|drain`, fence self-check, heartbeat 30 s, drain; 18 tests in the criterion's `-k` selection, 58 in `tests/agent`; receipt `artifacts/epic_9/E9.1_cycle_receipt.md`. Default-and-flag broker contract for E9.2 is in the receipt notes (PUT reply carries `leases`). Not run on a live laptop (E9.3).
 
 ## DISCOVERED
 
