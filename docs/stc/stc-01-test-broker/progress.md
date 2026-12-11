@@ -47,6 +47,10 @@ artifact_type: progress
 
 - 5 tests, 33 total green. Default-and-flag: POST /lease takes the first free machine; routing is E4.3. Receipt: `artifacts/epic_4/E4.2_cycle_receipt.md`.
 
+### Cycle E4.3 - providers, health, quarantine, routing, idle shut-off (TB-27) complete
+
+- 32 scoped tests, 108 total green. Default-and-flag: idle shut-off ignores min_warm on fast slots; health.py adds free/dirty->quarantine edges itself. Not wired into broker/api.py (outside the file list); see receipt Notes. Receipt: `artifacts/epic_4/E4.3_cycle_receipt.md`.
+
 ## TODO
 
 33 criteria (`epic-breakdown.md`).
@@ -61,12 +65,14 @@ artifact_type: progress
 - E8.1 (TB-40): `lab-lease run|status` single-file client, 4 tests against a real broker and a stand-in ssh; any non-200 from the broker runs locally (default-and-flag); receipt `artifacts/epic_8/E8.1_cycle_receipt.md`. Not yet run against a real guest (E8.2).
 - E2.2 (TB-20): agent `POST /guests/<slot>/reset` (image or null = blank), `GET /jobs/<id>`, 409 on deploy lock or running reset, 400 on unapproved image; 25 tests in the criterion's `-k` selection, 40 in `tests/agent`; receipt `artifacts/epic_2/E2.2_cycle_receipt.md`. Not run on live libvirt (E2.3/E2.4). Pre-existing: `ruff check .` flags 3 items in E1.3's `classify.py` artifact.
 - E9.1 (TB-43): `python -m agent.join join|drain`, fence self-check, heartbeat 30 s, drain; 18 tests in the criterion's `-k` selection, 58 in `tests/agent`; receipt `artifacts/epic_9/E9.1_cycle_receipt.md`. Default-and-flag broker contract for E9.2 is in the receipt notes (PUT reply carries `leases`). Not run on a live laptop (E9.3).
+- E4.3 (TB-27): terminus provider, health checks, quarantine with one reset, routing, idle shut-off; receipt `artifacts/epic_4/E4.3_cycle_receipt.md`. Router/Monitor not yet called by the API or a loop.
 
 ## DISCOVERED
 
 - Actions run numbers already count CI runs, so the first release run will not be `0.1.1` by default (D-5); E4.4 records the real value.
 - E1.3: the 170 runs are not a cargo-guard bypass (the door counted their cargo); agents forced local with `RUN_TESTS_GUESTS=` per the STC-47 prefix rule and the smoke note. Fix lives in E5.3 (`--needs`), E7 (Xvfb in image), E10.1 (count rule); see findings.
 - E1.2: guest disks are 160 GiB now while `terminus.infra` says `disk_gb: 80`; owner to reconcile. The test door does not log why a send failed, so E4.3 and the agent must record it.
+- E4.3: follow-ups outside its file list: wire Router/Monitor into broker/api.py and a 60 s loop; add `broker.providers` to pyproject `packages`; fold the quarantine edges into leases.py TRANSITIONS; the broker needs an ssh key for the guests (probe untested live).
 
 ## Open blockers
 
