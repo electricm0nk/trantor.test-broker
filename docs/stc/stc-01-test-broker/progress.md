@@ -11,7 +11,7 @@ artifact_type: progress
 | Epic | Complete | Partial | Blocked | Not started | Cards |
 |---|---:|---:|---:|---:|---|
 | 1 | 3 | 0 | 0 | 0 | TB-16..TB-18 |
-| 2 | 1 | 0 | 0 | 3 | TB-19..TB-22 |
+| 2 | 2 | 0 | 0 | 2 | TB-19..TB-22 |
 | 3 | 0 | 0 | 0 | 2 | TB-23..TB-24 |
 | 4 | 0 | 0 | 0 | 5 | TB-25..TB-29 |
 | 5 | 0 | 0 | 0 | 4 | TB-30..TB-33 |
@@ -22,7 +22,7 @@ artifact_type: progress
 | 10 | 0 | 0 | 0 | 3 | TB-46..TB-48 |
 | 11 | 0 | 0 | 0 | 2 | TB-49..TB-50 |
 | 12 | 0 | 0 | 0 | 1 | TB-51 |
-| **Total** | **3** | **0** | **0** | **33** | |
+| **Total** | **4** | **0** | **0** | **32** | |
 
 ## Cycle log
 
@@ -59,6 +59,7 @@ artifact_type: progress
 - E2.1 (TB-19): agent `GET /guests`, `GET /metrics`, bearer token (401 otherwise), 20 tests against a fake libvirt layer; receipt `artifacts/epic_2/E2.1_cycle_receipt.md`. Real `Virsh` layer not yet run on a live libvirt (E2.3/E2.4).
 - E1.2 (TB-17): the 30 failed sends were 3 episodes, each ended by a reset of the failing guest; 1 classified out of disk, 29 unproven (door lacked the check or version unknown). Health floor 10 GB free, reset on release under 20 GB (D-1.2-1, provisional); receipt `artifacts/epic_1/E1.2_cycle_receipt.md`, findings `E1.2_findings.md`.
 - E8.1 (TB-40): `lab-lease run|status` single-file client, 4 tests against a real broker and a stand-in ssh; any non-200 from the broker runs locally (default-and-flag); receipt `artifacts/epic_8/E8.1_cycle_receipt.md`. Not yet run against a real guest (E8.2).
+- E2.2 (TB-20): agent `POST /guests/<slot>/reset` (image or null = blank), `GET /jobs/<id>`, 409 on deploy lock or running reset, 400 on unapproved image; 25 tests in the criterion's `-k` selection, 40 in `tests/agent`; receipt `artifacts/epic_2/E2.2_cycle_receipt.md`. Not run on live libvirt (E2.3/E2.4). Pre-existing: `ruff check .` flags 3 items in E1.3's `classify.py` artifact.
 
 ## DISCOVERED
 
