@@ -38,9 +38,14 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 command -v vault >/dev/null || die "vault CLI not found"
 vault token lookup >/dev/null 2>&1 || die "vault is not logged in (set VAULT_ADDR and log in first)"
-ssh -o ConnectTimeout=10 "$PVE_SSH" true || die "cannot ssh to $PVE_SSH"
+# One SSH connection for the whole run: the password (if any) is asked once, then reused.
+CM="${XDG_RUNTIME_DIR:-/tmp}/tb-pve-%r@%h:%p"
+SSH_OPTS=(-o ConnectTimeout=10 -o ControlMaster=auto -o "ControlPath=$CM" -o ControlPersist=300)
+trap 'ssh "${SSH_OPTS[@]}" -O exit "$PVE_SSH" 2>/dev/null || true' EXIT
+say "connecting to $PVE_SSH (set PVE_SSH to the same user@host you use by hand, e.g. PVE_SSH=root@trantor)"
+ssh "${SSH_OPTS[@]}" "$PVE_SSH" true || die "cannot ssh to $PVE_SSH"
 
-pve() { ssh -o ConnectTimeout=10 "$PVE_SSH" "$@"; }
+pve() { ssh "${SSH_OPTS[@]}" "$PVE_SSH" "$@"; }
 
 say "== Proxmox $(pve pveversion | head -1)"
 
