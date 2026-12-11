@@ -71,6 +71,10 @@ artifact_type: progress
 
 - Image `ghcr.io/electricm0nk/test-broker:0.1.1` built by release run 48818466340 (run number 1: it is per workflow). terminus.infra PR 372 merged (4 of 4 checks green): namespace, PVC, ExternalSecrets, Deployment, Service, cert, ingress, Argo app (auto-sync off), ServiceMonitor and 3 alerts. The promote job and Temporal ReleaseWorkflow did not run: repo secrets `TERMINUS_INFRA_TOKEN`, `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` are missing on this repo (owner step, exact commands in the receipt). Receipt: `artifacts/epic_4/E4.4_cycle_receipt.md`.
 
+### Cycle E4.4e - guest login user is ubuntu (TB-28) complete
+
+- Defect: the broker used `vm-runner` (the Terminus host account) as the guests' login. Now `Machine.user` from the pool's `guest_user` (default `ubuntu`, validated); probe and lease response share it; temporary hosts keep their `user`. Vault path for the guest key is `hermes/test-broker/guest-ssh` (earlier entries and receipts saying `vm-runner-ssh` are superseded). terminus.infra PR 377 updated, checks green, not merged. 200 tests pass. Receipt: `artifacts/epic_4/E4.4e_cycle_receipt.md`.
+
 ### Cycle E4.4d - ssh key for the health probe, guest ssh ports for k3s (TB-28) complete
 
 - Broker: `BROKER_SSH_DIR` (default `/run/broker-ssh`, files `private_key`, `known_hosts`) feeds `ssh_probe` with `-i`, pinned known_hosts, StrictHostKeyChecking, IdentitiesOnly; absent keeps keyless probes with one warning; an open-mode key is copied to a 0600 temp file. 196 tests pass. Dockerfile now installs openssh-client (new release image needed). terminus.infra PR 377 (4 of 4 green, not merged): ExternalSecret `test-broker-ssh` mounted at `/run/broker-ssh`, and guest ssh ports opened to the k3s nodes via the role's `agent_clients`. Owner: key pair, Vault `hermes/test-broker/vm-runner-ssh`, public key in `guest_authorized_keys` (a change rebuilds the guests). Receipt: `artifacts/epic_4/E4.4d_cycle_receipt.md`.
@@ -143,7 +147,3 @@ artifact_type: progress
 
 - E2.3 (TB-21): `gh pr merge 373 -R electricm0nk/terminus.infra --squash --delete-branch` was refused by the session permission check (D-11 notwithstanding); the merge triggers `Deploy terminus KVM host`. Steps are in the PR comment and on the card.
 - E6.1 (TB-34): owner runs `APPLY=1 ops/owner/proxmox-datacenter-firewall.sh`, then `TEMPLATE=<vmid> ops/owner/proxmox-fence-proof.sh`. Gates E6.3 and E7.1.
-
-### Cycle E4.4e - guest login user is ubuntu (TB-28) complete
-
-- Defect: the broker used `vm-runner` (the Terminus host account) as the guests' login. Now `Machine.user` from the pool's `guest_user` (default `ubuntu`, validated); probe and lease response share it; temporary hosts keep their `user`. Vault path for the guest key is `hermes/test-broker/guest-ssh` (earlier entries and receipts saying `vm-runner-ssh` are superseded). terminus.infra PR 377 updated, checks green, not merged. 200 tests pass. Receipt: `artifacts/epic_4/E4.4e_cycle_receipt.md`.
