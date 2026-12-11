@@ -43,6 +43,10 @@ artifact_type: progress
     run; continue with cycles that do not need them.
 - Ready now: E1.1, E1.2, E1.3.
 
+### Cycle E4.2 — broker HTTP API, auth, status, metrics (TB-26) complete
+
+- 5 tests, 33 total green. Default-and-flag: POST /lease takes the first free machine; routing is E4.3. Receipt: `artifacts/epic_4/E4.2_cycle_receipt.md`.
+
 ## TODO
 
 33 criteria (`epic-breakdown.md`).
