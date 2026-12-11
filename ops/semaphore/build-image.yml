@@ -1,0 +1,27 @@
+# Semaphore job definition for the image library builder (an ops artefact: nothing here is applied by this repo).
+# terminus.infra's tofu holds the real template; this is the contract it must match. Secrets are Vault paths, never values.
+template:
+  name: build-test-image
+  app: bash
+  script: ops/semaphore/build-image.sh
+  repository: trantor.test-broker, branch stc-01-test-broker
+  runner: hermes            # the only host the test-fence lets SSH into a build VM
+  survey_vars:
+    - {name: PROJECT, title: Image, type: enum, values: [codex, tripbinder, fourdogs], required: true}
+  environment_secrets:      # injected from Vault by the AppRole, never stored in the template or printed
+    - {vault: hermes/test-broker/builder, fields: [GH_TOKEN, VM_IMAGES_ENDPOINT, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY]}
+  environment:
+    BUILD_TEMPLATE: ubuntu-2404-cloud
+    BUILD_STORAGE: local-lvm
+    PVE_SSH: root@10.0.0.48       # owner decision; see builder/README.md
+    BUILD_SSH_KEY: /home/ubuntu/.ssh/tb-build
+    BUILD_AUTHORIZED_KEYS: /home/ubuntu/.ssh/tb-build-authorized
+  concurrency: 1            # one build at a time: VM id range 9800-9899 and the elastic budget are shared
+
+schedules:
+  - {name: rewarm-codex,      cron: "30 3 * * *", survey: {PROJECT: codex}}        # nightly dependency re-warm (design 4.11)
+  - {name: rewarm-tripbinder, cron: "45 3 * * *", survey: {PROJECT: tripbinder}}   # enabled when the image is approved
+  - {name: rewarm-fourdogs,   cron: "0 4 * * *",  survey: {PROJECT: fourdogs}}     # enabled when the image is approved
+
+triggers:
+  - on: push to the branch named in config/images.yml, paths test-image/**   # a project repo's CI POSTs the template's webhook (address held in Vault)

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Shared base script: run as root in the build VM (Ubuntu 24.04 cloud image) before any project script.
+# Users, SSH, Docker, git and build tools. Nothing secret is written here; TB_AUTHORIZED_KEYS holds PUBLIC keys only.
+set -Eeuo pipefail
+export DEBIAN_FRONTEND=noninteractive
+: "${TB_AUTHORIZED_KEYS:?public keys the broker and Hermes use to reach test machines}"
+case $TB_AUTHORIZED_KEYS in *PRIVATE*) echo "refusing: a private key was passed as an authorized key" >&2; exit 1;; esac
+
+apt-get update
+apt-get install -y --no-install-recommends ca-certificates curl wget git git-lfs build-essential pkg-config cmake \
+  libssl-dev jq unzip zip xz-utils zstd rsync openssh-server docker.io docker-compose-v2 python3 python3-venv python3-pip \
+  qemu-guest-agent cloud-init xvfb sudo
+systemctl enable ssh docker qemu-guest-agent
+
+id tester >/dev/null 2>&1 || useradd -m -s /bin/bash -G docker,sudo tester
+echo 'tester ALL=(ALL) NOPASSWD:ALL' >/etc/sudoers.d/90-tester && chmod 0440 /etc/sudoers.d/90-tester
+install -d -m 700 -o tester -g tester /home/tester/.ssh
+printf '%s\n' "$TB_AUTHORIZED_KEYS" >/home/tester/.ssh/authorized_keys
+chown tester:tester /home/tester/.ssh/authorized_keys && chmod 600 /home/tester/.ssh/authorized_keys
+install -d -m 755 -o tester -g tester /opt/warm
+cat >/etc/ssh/sshd_config.d/90-test-image.conf <<'CONF'
+PasswordAuthentication no
+PermitRootLogin no
+CONF
+# Overlay boots (terminus) have no cloud-init datasource, so sshd makes its own host keys: finish.sh deletes the build's.
+install -d /etc/systemd/system/ssh.service.d
+printf '[Service]\nExecStartPre=/usr/bin/ssh-keygen -A\n' >/etc/systemd/system/ssh.service.d/hostkeys.conf

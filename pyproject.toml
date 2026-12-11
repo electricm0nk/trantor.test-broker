@@ -16,6 +16,7 @@ packages = ["broker", "broker.providers", "agent", "lease", "builder", "config"]
 
 [tool.setuptools.package-data]
 config = ["*.yml"]
+builder = ["*.sh"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

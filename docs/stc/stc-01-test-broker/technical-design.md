@@ -125,6 +125,11 @@ images:
 
 The `<...>` values in `images.yml` are filled by E7.1/E7.3 builds, not at authoring time.
 
+The `test-image/` folder contract each project repo provides (file names, what each script does, pinned-version rules,
+who runs what as which user, how a project's CI checks it) and the builder pipeline are specified in `builder/README.md`;
+that file is the contract E7.2, E8.2 and E8.3 author against. Entry fields beyond the above: `commits`, `built`,
+`previous {file, sha256}` (last good build), optional `extra_repos` and `scan_allow`.
+
 ## Clients
 
 - `lease/lab_lease.py` (E8.1): `lab-lease run --image <pool> --kind <kind> -- <cmd>` and `lab-lease status`; 5 s

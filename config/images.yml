@@ -1,0 +1,5 @@
+# Approved library images and the last good build of each. The builder (builder/) writes file, sha256, commits, built
+# and previous after a build passes the secret scan and the smoke run; the owner approves a new entry.
+# Optional per entry: extra_repos [{repo, branch}] (more repos feeding one image), scan_allow [globs relative to /].
+images:
+  codex: {repo: electricm0nk/codex, branch: develop, providers: [terminus, proxmox]}
