@@ -86,6 +86,7 @@ artifact_type: progress
 ### Cycle E8.3 - fourdogs test image (TB-42) partial
 
 - Three PRs open, checks green, owner merge: fourdogs-central#238, fourdogs-central-ui#96, central-mcp-server#15 (each adds `test-image/`; the MCP one also a pytest workflow, 92 passed). `config/images.yml` has the `fourdogs` entry with the two other repos as `extra_repos`. Remainder: owner merge; image build and the three timed `lab-lease` runs wait on TB-34. Receipt: `artifacts/epic_8/E8.3_cycle_receipt.md`.
+- E8.2 (TB-41, partial): tripbinder PR 103 adds `test-image/` (pins, tools, warm-up, check.sh); CI green; owner merges (`gh pr merge 103 -R electricm0nk/tripbinder --squash`). Live build, publish and timed lab-lease run remain (after TB-34). Postgres mirror on GHCR is private; warm-up falls back to Docker Hub. Receipt `artifacts/epic_8/E8.2_cycle_receipt.md`.
 
 ## TODO
 
