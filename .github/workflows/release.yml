@@ -1,0 +1,82 @@
+name: release
+
+# Lab-built release path (trantor.lab docs/runbooks/cicd.md): test -> image in GHCR -> promote the exact tag in
+# terminus.infra -> Temporal ReleaseWorkflow (Semaphore tasks, Argo sync). No kubectl, no kubeconfig.
+# Image tag is 0.1.<run number>. The promote job needs repository secrets TERMINUS_INFRA_TOKEN, TS_OAUTH_CLIENT_ID and
+# TS_OAUTH_SECRET; without them it fails with the missing name, it never skips.
+on:
+  push:
+    branches: [stc-01-test-broker]
+    paths: [broker/**, config/**, Dockerfile, pyproject.toml, .github/workflows/release.yml, .github/release/**]
+  workflow_dispatch:
+
+concurrency:
+  group: test-broker-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[dev]' && pytest -q && ruff check .
+      - id: v
+        run: echo "tag=0.1.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/electricm0nk/test-broker:${{ steps.v.outputs.tag }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+      GH_TOKEN: ${{ secrets.TERMINUS_INFRA_TOKEN }}
+      TS_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+    steps:
+      - name: Require the release secrets
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::repository secret TERMINUS_INFRA_TOKEN is not set"; exit 1; }
+          [ -n "$TS_ID" ] || { echo "::error::repository secret TS_OAUTH_CLIENT_ID is not set"; exit 1; }
+          [ -n "$TS_SECRET" ] || { echo "::error::repository secret TS_OAUTH_SECRET is not set"; exit 1; }
+      - uses: actions/checkout@v4
+      - name: Promote the exact tag in terminus.infra (branch + PR + merge, no force)
+        run: |
+          set -euo pipefail
+          git clone --quiet "https://x-access-token:${GH_TOKEN}@github.com/electricm0nk/terminus.infra.git" infra
+          cd infra
+          f=platforms/k3s/manifests/test-broker/deployment.yaml
+          git config user.email ci@trantor.internal && git config user.name "test-broker CI"
+          git checkout -q -b "release/test-broker-${TAG}"
+          sed -i -E "s#(image: ghcr.io/electricm0nk/test-broker:).*#\1${TAG}#" "$f"
+          grep -q "test-broker:${TAG}$" "$f"
+          git commit -qam "chore(release): promote test-broker ${TAG}"
+          git push -q origin HEAD
+          pr=$(gh pr create --repo electricm0nk/terminus.infra --base main --head "release/test-broker-${TAG}" \
+            --title "chore(release): promote test-broker ${TAG}" --body "Promotion by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Touches only the image line.")
+          gh pr merge "$pr" --repo electricm0nk/terminus.infra --squash --delete-branch
+      - uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:github-actions
+      - name: Start ReleaseWorkflow and wait for COMPLETED
+        run: |
+          python3 .github/release/temporal.py infra/platforms/k3s/pki/terminus-internal-ca.pem "${TAG}" "release-test-broker-prod-${GITHUB_SHA}-${GITHUB_RUN_ID}"
