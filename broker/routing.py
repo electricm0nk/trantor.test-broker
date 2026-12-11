@@ -30,10 +30,12 @@ class Router:
         if blank is not None and self.mon.start_image(blank, self.pools[pools[0]]["image"]):
             return True
         elastic = self.providers.get("elastic")
+        if any(m.tier == "elastic" and st == "resetting" and m.pool in pools for m, st in self._view()):
+            return True   # one is already booting for this pool; do not stampede the budget
         if elastic is not None:
             try:
                 m = elastic.create(pools[0])
-            except NotImplementedError:
+            except (NotImplementedError, RuntimeError):   # no elastic support, budget spent, fence unconfirmed
                 return False
             self.L.add_machine(m.name, "elastic", "resetting")
             return True

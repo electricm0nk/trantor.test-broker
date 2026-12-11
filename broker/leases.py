@@ -33,8 +33,9 @@ def p99(values):
 
 
 class Leases:
-    def __init__(self, store, clock):
+    def __init__(self, store, clock, seed_caps=None):
         self.s, self.clock = store, clock
+        self.seed_caps = SEED_CAPS if seed_caps is None else seed_caps   # pools.yml `kinds`
 
     def add_machine(self, name, tier="fast", state="free"):
         self.s.run("INSERT INTO machines VALUES (?,?,?)", name, tier, state)
@@ -49,7 +50,7 @@ class Leases:
 
     def cap(self, kind, tier):
         row = self.s.one("SELECT seconds FROM caps WHERE kind=? AND tier=?", kind, tier)
-        return row["seconds"] if row else SEED_CAPS.get(kind, UNKNOWN_KIND_S)
+        return row["seconds"] if row else self.seed_caps.get(kind, UNKNOWN_KIND_S)
 
     def grant(self, machine, kind, holder=None, project=None):
         m = self.s.one("SELECT tier FROM machines WHERE name=?", machine)

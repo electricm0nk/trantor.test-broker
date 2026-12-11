@@ -18,6 +18,9 @@ def check_pools(doc: dict) -> list[str]:
                 errs.append(f"pool {name}: unknown tier {t!r}")
         if not p.get("tiers"):
             errs.append(f"pool {name}: no tiers")
+    for k, s in (doc.get("kinds") or {}).items():
+        if not isinstance(s, int) or isinstance(s, bool) or s <= 0:
+            errs.append(f"kinds: {k} must be a positive number of seconds")
     b = doc.get("elastic_budget") or {}
     if b.get("max_gib", 0) > MAX_GIB:
         errs.append(f"elastic_budget: max_gib {b['max_gib']} over {MAX_GIB}")

@@ -16,7 +16,7 @@ VMID_FIRST = 9000       # clone ids start here, clear of service VMs
 TASK_TIMEOUT_S = 300
 
 
-class BudgetExceeded(Exception):
+class BudgetExceeded(RuntimeError):
     """A new VM would pass max_vms, max_gib or max_vcpu from pools.yml."""
 
 

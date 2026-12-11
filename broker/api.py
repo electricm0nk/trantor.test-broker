@@ -8,11 +8,13 @@ from broker.leases import HEARTBEAT_S, TTL_S, Gone, Refused
 from broker.metrics import Metrics
 
 log = logging.getLogger("broker.api")
+MAX_WAIT_S = 300
 
 
-def make_server(leases, auth, machines, addr=("0.0.0.0", 8080)):
-    """machines: {name: {"host", "ssh_port", "user"?}}; it is the ssh answer for a granted machine."""
-    metrics, lock = Metrics(leases.s), threading.Lock()
+def make_server(leases, auth, machines, addr=("0.0.0.0", 8080), router=None, monitor=None, lock=None):
+    """machines: {name: {"host", "ssh_port", "user"?}}; it is the ssh answer for a granted machine when no router
+    is given. With a router, machines come from the providers; `lock` is shared with the timer loop (re-entrant)."""
+    metrics, lock = Metrics(leases.s), lock or threading.RLock()
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):  # method and path only; headers (the token) are never logged
@@ -61,13 +63,15 @@ def make_server(leases, auth, machines, addr=("0.0.0.0", 8080)):
             if m == "POST" and parts == ["lease"]:
                 return self.lease(project, req)
             if len(parts) >= 2 and parts[0] == "lease":
-                row = leases.s.one("SELECT project FROM leases WHERE id=?", parts[1])
+                row = leases.s.one("SELECT project, machine FROM leases WHERE id=?", parts[1])
                 if row is not None and row["project"] != project:
                     return 403, {"error": "not your lease"}
                 if m == "PUT" and len(parts) == 2:
                     return 200, leases.heartbeat(parts[1], req.get("output_at"))
                 if m == "DELETE" and len(parts) == 2:
                     leases.release(parts[1])
+                    if monitor is not None and req.get("sync_failed"):
+                        monitor.report_sync_failed(row["machine"])
                     return 200, {}
                 if m == "POST" and parts[2:] == ["extend"]:
                     return 200, leases.extend(parts[1])
@@ -79,6 +83,15 @@ def make_server(leases, auth, machines, addr=("0.0.0.0", 8080)):
             if req.get("project", project) != project or any(p not in allowed for p in asked):
                 return 403, {"error": "pool not allowed for this project"}
             leases.sweep()
+            if router is not None:
+                m, starting = router.pick(asked, req.get("prefer", "fast"), min(req.get("wait") or 0, MAX_WAIT_S))
+                if m is None:
+                    metrics.refuse(project)
+                    return 409, {"reason": "starting" if starting else "no free machine", "starting": starting}
+                lid = leases.grant(m.name, req.get("kind", "other"), req.get("holder"), project)
+                return 200, {"lease": lid, "machine": m.name, "tier": m.tier,
+                             "ssh": {"host": m.host, "port": m.ssh_port, "user": "vm-runner"},
+                             "heartbeat": HEARTBEAT_S, "ttl": TTL_S, "cap": leases.s.one("SELECT cap FROM leases WHERE id=?", lid)["cap"]}
             free = leases.s.one("SELECT name, tier FROM machines WHERE state='free' ORDER BY tier, name")
             if free is None:
                 metrics.refuse(project)

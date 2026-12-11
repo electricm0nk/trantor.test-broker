@@ -1,11 +1,14 @@
 """Health checks (thresholds from the E1.2 findings) and the Monitor that drives resets, quarantine and idle shut-off."""
+import logging
 import socket
 import subprocess
 
 from broker.leases import TRANSITIONS
 from broker.providers import Busy, Health
 
+log = logging.getLogger("broker.health")
 INTERVAL_S = 60
+ELASTIC_BOOT_S = 600    # a clone that is not healthy by then is destroyed, so it cannot hold the budget
 MIN_FREE_GB = 10        # observed floor: the one classified failure happened under 10 GB (D-1.2-1)
 STALE_SYNC_S = 900
 BANNER_TIMEOUT_S = 3
@@ -131,6 +134,39 @@ class Monitor:
             m = by_name.get(r["name"])
             if m is not None:
                 getattr(self, "_" + r["state"], lambda *_: None)(m, now)
+        self._elastic(now)
+
+    def _elastic(self, now):
+        """Elastic lifecycle: a booted clone becomes free, a released one is destroyed, idle ones are reaped."""
+        el = self.providers.get("elastic")
+        if el is None:
+            return
+        vms = {m.name: m for m in el.machines()}
+        for r in self.L.s.all("SELECT name, state FROM machines WHERE tier='elastic'"):
+            name, m = r["name"], vms.get(r["name"])
+            try:
+                if m is None:   # the VM is gone (reaped, or lost across a restart)
+                    self.L.s.run("DELETE FROM machines WHERE name=?", name)
+                elif r["state"] == "dirty":
+                    el.destroy(m)
+                    self.L.s.run("DELETE FROM machines WHERE name=?", name)
+                elif r["state"] == "resetting":
+                    since = self._meta("elastic_started:" + name) or self._meta("elastic_started:" + name, now) or now
+                    if el.health(m).ok:
+                        self._to(name, "checking")
+                        self._to(name, "free")
+                        self._clear("elastic_started:" + name)
+                    elif now - since >= ELASTIC_BOOT_S:
+                        el.destroy(m)
+                        self.L.s.run("DELETE FROM machines WHERE name=?", name)
+                        self._clear("elastic_started:" + name)
+            except Exception:
+                log.exception("elastic step failed for %s", name)
+        reap = getattr(el, "reap_idle", None)
+        if reap is not None:
+            leased = {r["name"] for r in self.L.s.all("SELECT name FROM machines WHERE tier='elastic' AND state!='free'")}
+            for name in reap(leased):
+                self.L.s.run("DELETE FROM machines WHERE name=?", name)
 
     def _dirty(self, m, now):
         self._start_reset(m, m.pool, "resetting")
