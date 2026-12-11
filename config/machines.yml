@@ -1,4 +1,5 @@
 fast:
   - {name: test-01, host: 10.0.0.8, ssh_port: 2222, slot: test-01, vcpu: 4, gib: 16}
   - {name: test-02, host: 10.0.0.8, ssh_port: 2223, slot: test-02, vcpu: 4, gib: 16}
+# Approved by name by the owner (E9.3): {name, host, ssh_port_base, max_slots, user, token_sha256}. The token is in Vault.
 temporary_hosts: []
