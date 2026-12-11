@@ -1,6 +1,6 @@
 import pytest
 
-from broker.providers.proxmox import BudgetExceeded, ProxmoxProvider, PveApi
+from broker.providers.proxmox import BudgetExceeded, FenceUnconfirmed, ProxmoxProvider, PveApi
 from tests.broker.fake_pve import FakePVE
 
 POOLS = {"codex": {"image": "codex", "min_warm": 1, "idle_min": 15, "marker": "rustc --version"},
@@ -37,7 +37,11 @@ def test_proxmox_create_clones_into_pool_test_fenced_low_cpuunits_and_started(pv
     m = prov(pve, clock).create("codex")
     vm = pve.vms[int(m.slot)]
     assert (m.tier, m.pool, vm["pool"], vm["status"], vm["full"]) == ("elastic", "codex", "test", "running", "0")
-    assert vm["cpuunits"] < 1024
+    cfg = vm["cfg"]
+    assert int(cfg["cpuunits"]) < 1024
+    assert cfg["net0"] == "virtio=BC:24:11:00:00:01,bridge=vmbr0,firewall=1"
+    assert (cfg["nameserver"], cfg["ipconfig0"]) == ("1.1.1.1 9.9.9.9", "ip=dhcp")
+    assert pve.fwopt[vm["vmid"]] == {"enable": "1", "dhcp": "1"}
     assert pve.fw[vm["vmid"]] == [{"type": "group", "action": "test-fence", "enable": "1"}]
     assert any(c[1].endswith("/clone") and c[2]["pool"] == "test" for c in pve.calls)
 
@@ -90,6 +94,21 @@ def test_proxmox_failed_start_leaves_no_clone(pve, clock):
     with pytest.raises(RuntimeError, match="failed"):
         prov(pve, clock).create("codex")
     assert pve.clones() == []
+
+
+def test_proxmox_net0_firewall_flag_is_not_duplicated_when_the_template_has_it(pve, clock):
+    pve.vms[200]["cfg"]["net0"] += ",firewall=0"
+    vm = pve.vms[int(prov(pve, clock).create("codex").slot)]
+    assert vm["cfg"]["net0"].count("firewall=") == 1 and vm["cfg"]["net0"].endswith("firewall=1")
+
+
+@pytest.mark.parametrize("dropped", ["net0", "nameserver", "ipconfig0", "cpuunits", "enable", "dhcp", "rule"])
+def test_proxmox_clone_whose_fence_cannot_be_confirmed_is_destroyed_and_refused(pve, clock, dropped):
+    pve.ignore = (dropped,)
+    p = prov(pve, clock)
+    with pytest.raises(FenceUnconfirmed):
+        p.create("codex")
+    assert pve.clones() == [] and p.idle_since == {}
 
 
 def test_proxmox_unknown_template_is_an_error(pve, clock):

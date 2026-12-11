@@ -11,12 +11,17 @@ from broker.providers import Health, Machine, Provider
 
 FENCE_GROUP = "test-fence"
 CPUUNITS = 100          # service VMs run at the Proxmox default of 1024; clones yield to them
+NAMESERVERS = "1.1.1.1 9.9.9.9"   # public: LAN DNS sits inside 10/8, which the fence drops
 VMID_FIRST = 9000       # clone ids start here, clear of service VMs
 TASK_TIMEOUT_S = 300
 
 
 class BudgetExceeded(Exception):
     """A new VM would pass max_vms, max_gib or max_vcpu from pools.yml."""
+
+
+class FenceUnconfirmed(RuntimeError):
+    """A clone's fence settings did not read back as set; the clone is destroyed and the lease refused."""
 
 
 class PveApi:
@@ -101,15 +106,30 @@ class ProxmoxProvider(Provider):
                                        {"newid": vmid, "name": name, "pool": self.pve_pool, "full": 0}))
         try:
             base = f"/nodes/{node}/qemu/{vmid}"
-            self.api.call("PUT", f"{base}/config", {"cpuunits": CPUUNITS})
-            self.api.call("PUT", f"{base}/firewall/options", {"enable": 1})
+            net0 = ",".join([p for p in self.api.call("GET", f"{base}/config")["net0"].split(",")
+                             if not p.startswith("firewall=")] + ["firewall=1"])
+            self.api.call("PUT", f"{base}/config", {"cpuunits": CPUUNITS, "net0": net0, "nameserver": NAMESERVERS,
+                                                    "ipconfig0": "ip=dhcp"})
+            self.api.call("PUT", f"{base}/firewall/options", {"enable": 1, "dhcp": 1})
             self.api.call("POST", f"{base}/firewall/rules", {"type": "group", "action": FENCE_GROUP, "enable": 1})
+            self._confirm_fence(base)
             self._wait(node, self.api.call("POST", f"{base}/status/start"))
         except Exception:
             self._drop({"node": node, "vmid": vmid})   # never leave an unfenced clone behind
             raise
         self.idle_since[name] = self.clock()
         return Machine(name, "elastic", pool, "", 22, str(vmid))
+
+    def _confirm_fence(self, base):
+        """Read the settings back; the fence counts only when Proxmox reports it."""
+        cfg, opt = self.api.call("GET", f"{base}/config"), self.api.call("GET", f"{base}/firewall/options")
+        rules = self.api.call("GET", f"{base}/firewall/rules")
+        ok = ("firewall=1" in cfg.get("net0", "").split(",") and cfg.get("nameserver") == NAMESERVERS and cfg.get("ipconfig0") == "ip=dhcp"
+              and int(cfg.get("cpuunits", 0)) == CPUUNITS and str(opt.get("enable")) == "1" and str(opt.get("dhcp")) == "1"
+              and any(r.get("type") == "group" and r.get("action") == FENCE_GROUP and str(r.get("enable")) == "1"
+                      for r in rules))
+        if not ok:
+            raise FenceUnconfirmed(f"fence settings of {base} did not read back")
 
     def _drop(self, v):
         base = f"/nodes/{v['node']}/qemu/{v['vmid']}"

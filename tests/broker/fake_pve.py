@@ -8,13 +8,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 class FakePVE:
     def __init__(self, token="test-broker@pve!broker=sekret", templates=("codex",), vcpu=4, gib=16):
-        self.token, self.calls, self.fail_start = token, [], False
+        self.token, self.calls, self.fail_start, self.ignore = token, [], False, ()   # ignore: settings the fake silently drops
         self.vms = {100: {"vmid": 100, "node": "pve1", "name": "service-vm", "pool": "svc", "status": "running", "maxcpu": 8,
                               "maxmem": 8 * 2**30, "template": 0}}
         for i, n in enumerate(templates):
             self.vms[200 + i] = {"vmid": 200 + i, "node": "pve1", "name": n, "pool": "templates", "status": "stopped",
-                                     "maxcpu": vcpu, "maxmem": gib * 2**30, "template": 1}
-        self.fw = {}
+                                     "maxcpu": vcpu, "maxmem": gib * 2**30, "template": 1,
+                                     "cfg": {"net0": "virtio=BC:24:11:00:00:01,bridge=vmbr0"}}
+        self.fw, self.fwopt = {}, {}
         pve = self
 
         class H(BaseHTTPRequestHandler):
@@ -58,7 +59,8 @@ class FakePVE:
         if m := re.fullmatch(r"/nodes/\w+/qemu/(\d+)/clone", path):
             src = self.vms[int(m[1])]
             self.vms[int(form["newid"])] = dict(src, vmid=int(form["newid"]), name=form["name"], pool=form["pool"],
-                                                status="stopped", template=0, full=form["full"])
+                                                status="stopped", template=0, full=form["full"],
+                                    cfg=dict(src.get("cfg", {})))
             return 200, "UPID:ok"
         if m := re.fullmatch(r"/nodes/\w+/qemu/(\d+)/(config|firewall/options|firewall/rules|status/start|status/stop)", path):
             vm = self.vms[int(m[1])]
@@ -70,9 +72,14 @@ class FakePVE:
             if m[2] == "status/stop":
                 vm["status"] = "stopped"
                 return 200, "UPID:ok"
+            if method == "GET":
+                return 200, {"config": vm["cfg"], "firewall/options": self.fwopt.get(vm["vmid"], {}),
+                             "firewall/rules": self.fw.get(vm["vmid"], [])}[m[2]]
             if m[2] == "config":
-                vm["cpuunits"] = int(form["cpuunits"])
-            elif m[2] == "firewall/rules":
+                vm["cfg"].update({k: v for k, v in form.items() if k not in self.ignore})
+            elif m[2] == "firewall/options":
+                self.fwopt.setdefault(vm["vmid"], {}).update({k: v for k, v in form.items() if k not in self.ignore})
+            elif m[2] == "firewall/rules" and "rule" not in self.ignore:
                 self.fw.setdefault(vm["vmid"], []).append(form)
             return 200, None
         if m := re.fullmatch(r"/nodes/\w+/qemu/(\d+)/agent/network-get-interfaces", path):
