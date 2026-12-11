@@ -65,11 +65,12 @@ def make_handler(guests: Guests, stats: Stats, token: str, resets: Resets):
 
 
 def main(argv=None):
-    """python -m agent.api <config.yml> (adds image_dir, images, ssh_wait_s); token read from the file named by LAB_TEST_AGENT_TOKEN_FILE."""
+    """python -m agent.api <config.yml> (adds image_dir, images {name: backing path}, ssh_wait_s; a slot may set disk and size_gib); token read from the file named by LAB_TEST_AGENT_TOKEN_FILE."""
     cfg = yaml.safe_load(Path((argv or sys.argv)[1]).read_text())
     token = Path(os.environ["LAB_TEST_AGENT_TOKEN_FILE"]).read_text().strip()
     stats = Stats()
-    host = Virsh(cfg["overlay_dir"], image_dir=cfg["image_dir"])
+    host = Virsh(cfg["overlay_dir"], image_dir=cfg["image_dir"], images=cfg["images"],
+                 slots={s["slot"]: s for s in cfg["slots"]})
     guests = Guests(host, cfg["slots"], cfg["deploy_lock"], stats)
     by_slot = {s["slot"]: s for s in cfg["slots"]}
     resets = Resets(host, by_slot, cfg["images"], cfg["deploy_lock"], stats,

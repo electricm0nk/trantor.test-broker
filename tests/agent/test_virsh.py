@@ -57,3 +57,39 @@ def test_reset_commands_are_fixed_argument_lists(tmp_path):
         ["virsh", "-c", "qemu:///session", "start", "test-01"],
     ]
     assert not (tmp_path / "test-01.qcow2").exists()  # old overlay removed before create (create is faked here)
+
+
+GOLD = "/home/vm-runner/images/gold-codex-0123456789ab.qcow2"
+
+
+def test_slot_config_sets_overlay_path_and_size(tmp_path):
+    seen = []
+    slots = {"test-01": {"disk": "guests/test-01/disk.qcow2", "size_gib": 160}}
+    v = Virsh(tmp_path, images={"codex-gold": GOLD}, slots=slots, do=seen.append, run=runner({}))
+    v.recreate_overlay("test-01", "codex-gold")
+    assert seen == [["qemu-img", "create", "-f", "qcow2", "-F", "qcow2", "-b", GOLD,
+                     str(tmp_path / "guests/test-01/disk.qcow2"), "160G"]]
+
+
+def test_recreate_never_shrinks(tmp_path):
+    p = tmp_path / "guests/test-01/disk.qcow2"
+    p.parent.mkdir(parents=True)
+    p.write_bytes(b"x")
+    big = 160 * 2**30
+    v = Virsh(tmp_path, images={"g": GOLD}, slots={"test-01": {"disk": "guests/test-01/disk.qcow2", "size_gib": 80}},
+              do=lambda a: None,
+              run=runner({("qemu-img", "info", "--output=json", str(p)): f'{{"virtual-size": {big}}}'}))
+    with pytest.raises(RuntimeError, match="shrink"):
+        v.recreate_overlay("test-01", "g")
+    assert p.exists()  # refused before anything was deleted
+
+
+def test_image_id_is_approved_name_for_the_backing_file(tmp_path):
+    p = tmp_path / "guests/test-01/disk.qcow2"
+    p.parent.mkdir(parents=True)
+    p.write_bytes(b"x")
+    info = {("qemu-img", "info", "--output=json", str(p)): f'{{"backing-filename": "{GOLD}"}}'}
+    slots = {"test-01": {"disk": "guests/test-01/disk.qcow2"}}
+    assert Virsh(tmp_path, images={"codex-gold": GOLD}, slots=slots, run=runner(info)).image("test-01") == "codex-gold"
+    # a backing file that is not approved reports its file name
+    assert Virsh(tmp_path, images={}, slots=slots, run=runner(info)).image("test-01") == GOLD.rsplit("/", 1)[1]

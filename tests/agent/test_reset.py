@@ -124,3 +124,4 @@ def test_ssh_not_answering_fails_the_job(call, server, _ssh_answers):
 
 def test_unknown_job_is_404(call, server):
     assert call(server, "/jobs/nope")[0] == 404
+

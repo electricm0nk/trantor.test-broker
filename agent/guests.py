@@ -23,15 +23,20 @@ def _do(argv):
 
 
 class Virsh:
-    def __init__(self, overlay_dir, run=_run, proc_stat="/proc/stat", image_dir=None, do=_do):
+    def __init__(self, overlay_dir, run=_run, proc_stat="/proc/stat", image_dir=None, do=_do, images=None, slots=None):
+        """images: approved name -> backing file path (relative to image_dir); slots: slot -> {disk, size_gib}."""
         self.dir = Path(overlay_dir)
+        self.images, self.slots = images, slots or {}
         self.run, self.do = run, do
         self.image_dir = Path(image_dir) if image_dir else None
         self.proc_stat = proc_stat
         self._cpu = None
 
     def _overlay(self, slot):
-        return self.dir / f"{slot}.qcow2"
+        return self.dir / self.slots.get(slot, {}).get("disk", f"{slot}.qcow2")
+
+    def _backing(self, image):
+        return (self.image_dir or Path()) / (self.images[image] if self.images else image)
 
     def running(self, slot):
         return self.run(["virsh", "-c", URI, "domstate", slot]).strip() == "running"
@@ -40,10 +45,15 @@ class Virsh:
         self.do(["virsh", "-c", URI, "destroy", slot])
 
     def recreate_overlay(self, slot, image):
-        """Fresh copy-on-write overlay on a library image; the domain's own cloud-init seed is untouched."""
-        self._overlay(slot).unlink(missing_ok=True)
-        self.do(["qemu-img", "create", "-f", "qcow2", "-F", "qcow2", "-b", str(self.image_dir / image),
-                 str(self._overlay(slot))])
+        """Fresh copy-on-write overlay on a library image at the configured size; the domain's cloud-init seed is untouched."""
+        p, gib = self._overlay(slot), self.slots.get(slot, {}).get("size_gib")
+        if gib and p.exists():
+            have = json.loads(self.run(["qemu-img", "info", "--output=json", str(p)]) or "{}").get("virtual-size", 0)
+            if have > gib * 2**30:
+                raise RuntimeError(f"refusing to shrink {slot} from {have // 2**30} GiB to {gib} GiB")
+        p.unlink(missing_ok=True)
+        self.do(["qemu-img", "create", "-f", "qcow2", "-F", "qcow2", "-b", str(self._backing(image)), str(p),
+                 *([f"{gib}G"] if gib else [])])
 
     def start(self, slot):
         self.do(["virsh", "-c", URI, "start", slot])
@@ -63,7 +73,10 @@ class Virsh:
             return None
         backing = json.loads(self.run(["qemu-img", "info", "--output=json", str(p)]) or "{}")
         b = backing.get("backing-filename")
-        return os.path.basename(b) if b else None
+        if not b:
+            return None
+        # the approved name for this backing file, else its file name
+        return next((n for n in self.images or () if str(self._backing(n)) == b), os.path.basename(b))
 
     def overlay_free_gb(self, slot):
         return round(shutil.disk_usage(self.dir).free / 2**30, 2)
