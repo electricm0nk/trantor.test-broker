@@ -1,0 +1,68 @@
+import pytest
+
+from broker.health import PROBE_SCRIPT, ssh_probe
+from broker.providers import Busy, Machine
+from broker.providers.terminus import TerminusProvider
+from tests.broker.fakes import FakeAgent
+
+ROWS = [{"name": "test-01", "host": "10.0.0.8", "ssh_port": 2222, "slot": "test-01"},
+        {"name": "test-02", "host": "10.0.0.8", "ssh_port": 2223, "slot": "test-02"}]
+POOLS = {"codex": {"image": "codex", "marker": "rustc --version"}}
+GOOD = {"free_gb": 50, "write_ok": True, "stale_sync": False, "marker_ok": True}
+
+
+@pytest.fixture
+def agent():
+    return FakeAgent()
+
+
+def provider(agent, **kw):
+    return TerminusProvider(agent.url, agent.token, ROWS, POOLS, **kw)
+
+
+def test_provider_lists_machines_with_the_image_each_slot_holds(agent):
+    ms = provider(agent).machines()
+    assert [(m.name, m.pool, m.tier) for m in ms] == [("test-01", "codex", "fast"), ("test-02", None, "fast")]
+
+
+def test_provider_reset_sends_image_and_blank_as_null(agent):
+    p = provider(agent)
+    m = p.machines()[0]
+    assert p.reset(m, "codex") == "j1" and p.reset(m, None) == "j1"
+    assert [c[2] for c in agent.calls if c[0] == "POST"] == [{"image": "codex"}, {"image": None}]
+    assert p.job("j1")["state"] == "done"
+
+
+def test_provider_busy_agent_raises_busy_and_wrong_token_is_an_error(agent):
+    p = provider(agent)
+    agent.busy = True
+    with pytest.raises(Busy):
+        p.reset(p.machines()[0], "codex")
+    with pytest.raises(RuntimeError, match="401"):
+        TerminusProvider(agent.url, "wrong", ROWS, POOLS).machines()
+
+
+def test_provider_health_blank_slot_is_ok_when_off_and_bad_when_running(agent):
+    p = provider(agent)
+    blank = p.machines()[1]
+    assert p.health(blank).ok
+    agent.guests[1]["running"] = True
+    assert p.health(blank).failed == ("running",)
+
+
+def test_provider_health_runs_probe_only_after_the_banner_answers(agent):
+    seen = []
+    p = provider(agent, banner=lambda h, port: False, probe=lambda m, mk: seen.append(mk))
+    assert p.health(p.machines()[0]).failed == ("banner",) and seen == []
+    p = provider(agent, banner=lambda h, port: True, probe=lambda m, mk: GOOD)
+    assert p.health(p.machines()[0]).ok
+
+
+def test_provider_ssh_probe_runs_one_fixed_script_with_the_pool_marker():
+    class R:
+        returncode, stdout = 0, "avail_kb=52428800\nwrite_ok=1\nstale_sync=0\nmarker_ok=1\n"
+    calls = []
+    m = Machine("test-01", "fast", "codex", "10.0.0.8", 2222, "test-01")
+    obs = ssh_probe(m, "rustc --version", run=lambda argv, **kw: calls.append(argv) or R)
+    assert obs == GOOD and calls[0][-1] == PROBE_SCRIPT.format(marker="rustc --version")
+    assert "BatchMode=yes" in calls[0] and "2222" in calls[0]

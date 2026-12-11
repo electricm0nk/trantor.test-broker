@@ -1,0 +1,178 @@
+"""Health checks (thresholds from the E1.2 findings) and the Monitor that drives resets, quarantine and idle shut-off."""
+import socket
+import subprocess
+
+from broker.leases import TRANSITIONS
+from broker.providers import Busy, Health
+
+INTERVAL_S = 60
+MIN_FREE_GB = 10        # observed floor: the one classified failure happened under 10 GB (D-1.2-1)
+STALE_SYNC_S = 900
+BANNER_TIMEOUT_S = 3
+
+# The state table has no direct edge into quarantine from a machine that is not being checked; the monitor adds them.
+EXTRA = {("free", "quarantine"), ("dirty", "quarantine")}
+
+PROBE_SCRIPT = (
+    'echo avail_kb=$(df --output=avail -k "$HOME" | tail -1 | tr -d " ");'
+    'if dd if=/dev/zero of="$HOME/.broker-probe" bs=1M count=1 2>/dev/null && rm -f "$HOME/.broker-probe";'
+    " then echo write_ok=1; else echo write_ok=0; fi;"
+    'if [ -n "$(find "$HOME/sync.bundle" -mmin +15 2>/dev/null)" ]; then echo stale_sync=1; else echo stale_sync=0; fi;'
+    "if ({marker}) >/dev/null 2>&1; then echo marker_ok=1; else echo marker_ok=0; fi"
+)
+
+
+def banner_ok(host, port, timeout=BANNER_TIMEOUT_S):
+    try:
+        with socket.create_connection((host, port), timeout) as s:
+            s.settimeout(timeout)
+            return s.recv(4) == b"SSH-"
+    except OSError:
+        return False
+
+
+def parse_probe(text):
+    kv = dict(line.split("=", 1) for line in text.splitlines() if "=" in line)
+    return {"free_gb": int(kv.get("avail_kb", "0") or 0) / 2**20, "write_ok": kv.get("write_ok") == "1",
+            "stale_sync": kv.get("stale_sync") == "1", "marker_ok": kv.get("marker_ok") == "1"}
+
+
+def ssh_probe(m, marker, user="vm-runner", run=subprocess.run):
+    """One fixed remote script per check round; nothing a client sent reaches it. Marker comes from config/pools.yml."""
+    argv = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-p", str(m.ssh_port), f"{user}@{m.host}",
+            PROBE_SCRIPT.format(marker=marker)]
+    r = run(argv, capture_output=True, text=True, timeout=30)
+    if r.returncode != 0:
+        return None
+    return parse_probe(r.stdout)
+
+
+def evaluate(banner, obs):
+    """Checks in the E1.2 order: banner, disk, write probe, stale sync bundle, pool marker."""
+    if not banner:
+        return Health(False, ("banner",))
+    if obs is None:
+        return Health(False, ("ssh_command",))
+    failed = tuple(n for n, bad in (("disk", obs["free_gb"] < MIN_FREE_GB), ("write", not obs["write_ok"]),
+                                    ("stale_sync", obs["stale_sync"]), ("marker", not obs["marker_ok"])) if bad)
+    return Health(not failed, failed)
+
+
+class Monitor:
+    """Drives fast-slot machines through the state machine. `tick()` is called every INTERVAL_S by the broker loop."""
+
+    def __init__(self, leases, providers, pools, clock):
+        """providers: {tier: Provider}; the state loop drives the fast tier (elastic lifecycle is the proxmox provider's)."""
+        self.L, self.providers, self.pools, self.clock = leases, providers, pools, clock
+        self.p = providers["fast"]
+        # shortcut: job ids live in memory; after a restart a resetting machine goes to checking and health decides.
+        self.jobs: dict[str, str] = {}
+        self.checked: dict[str, float] = {}
+
+    def _to(self, name, new):
+        old = self.L.state(name)
+        if (old, new) not in TRANSITIONS | EXTRA:
+            raise ValueError(f"{name}: {old} -> {new}")
+        self.L.s.run("UPDATE machines SET state=? WHERE name=?", new, name)
+
+    def _meta(self, key, value=None):
+        if value is None:
+            r = self.L.s.one("SELECT value FROM meta WHERE key=?", key)
+            return r["value"] if r else None
+        self.L.s.run("INSERT OR REPLACE INTO meta VALUES (?,?)", key, value)
+
+    def _clear(self, key):
+        self.L.s.run("DELETE FROM meta WHERE key=?", key)
+
+    def _machine(self, name):
+        return next((m for m in self.p.machines() if m.name == name), None)
+
+    def _start_reset(self, m, image, state):
+        """Start the reset first; the state only moves once the provider accepted it. False if busy."""
+        try:
+            self.jobs[m.name] = self.p.reset(m, image)
+        except Busy:
+            return False
+        if state is not None:
+            self._to(m.name, state)
+        return True
+
+    def check_now(self, m):
+        """Health before hand-out and on the 60 s round. A failing free machine goes to quarantine with one reset."""
+        h = self.providers[m.tier].health(m)
+        self.checked[m.name] = self.clock()
+        if not h.ok and m.tier == "fast" and self.L.state(m.name) == "free":
+            self.quarantine(m, h.failed)
+        return h
+
+    def quarantine(self, m, why=()):
+        """Quarantine, then the one reset (a second failure keeps it out; the quarantine alert fires on age)."""
+        self._to(m.name, "quarantine")
+        self._meta("quarantined_at:" + m.name, self.clock())
+        self._clear("free_since:" + m.name)
+        if self._meta("quarantine_reset:" + m.name) is None and self._start_reset(m, m.pool, None):
+            self._meta("quarantine_reset:" + m.name, 1)
+
+    def report_sync_failed(self, name):
+        """The client said its send failed: same path as a failed check, on a machine that is dirty after release."""
+        m = self._machine(name)
+        if m is not None and self.L.state(name) in ("free", "dirty"):
+            self.quarantine(m, ("sync",))
+
+    def start_image(self, m, image):
+        """Boot a blank slot on a pool's image for a caller that is waiting; True if the reset was accepted."""
+        return self._start_reset(m, image, "resetting")
+
+    def tick(self):
+        self.L.sweep()
+        now = self.clock()
+        by_name = {m.name: m for m in self.p.machines()}
+        for r in self.L.s.all("SELECT name, state FROM machines WHERE tier='fast'"):
+            m = by_name.get(r["name"])
+            if m is not None:
+                getattr(self, "_" + r["state"], lambda *_: None)(m, now)
+
+    def _dirty(self, m, now):
+        self._start_reset(m, m.pool, "resetting")
+
+    def _job_done(self, m):
+        job = self.jobs.get(m.name)
+        if job is None:   # lost across a restart: let the health check decide
+            return True
+        if self.p.job(job)["state"] == "running":
+            return False
+        del self.jobs[m.name]
+        return True
+
+    def _resetting(self, m, now):
+        if self._job_done(m):
+            self._to(m.name, "checking")
+
+    def _quarantine(self, m, now):
+        if m.name in self.jobs and self._job_done(m):
+            self._to(m.name, "checking")
+
+    def _checking(self, m, now):
+        h = self.p.health(m)
+        if h.ok:
+            self._to(m.name, "free")
+            self._clear("quarantine_reset:" + m.name)
+            self._clear("quarantined_at:" + m.name)
+            self._meta("free_since:" + m.name, now)
+            self.checked[m.name] = now
+        else:
+            self._to(m.name, "quarantine")
+            if self._meta("quarantined_at:" + m.name) is None:
+                self._meta("quarantined_at:" + m.name, now)
+
+    def _free(self, m, now):
+        idle_min = self.pools.get(m.pool, {}).get("idle_min") if m.pool else None
+        since = self._meta("free_since:" + m.name)
+        if since is None:
+            self._meta("free_since:" + m.name, now)
+        elif idle_min is not None and now - since >= idle_min * 60:
+            if self._start_reset(m, None, "resetting"):   # blank: powers the guest off (D-3)
+                self._clear("free_since:" + m.name)
+            return
+        if now - self.checked.get(m.name, 0) >= INTERVAL_S:
+            self.check_now(m)
