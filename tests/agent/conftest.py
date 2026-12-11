@@ -10,6 +10,7 @@ import pytest
 from agent.api import make_handler
 from agent.guests import Guests
 from agent.metrics import Stats
+from agent.resets import Resets
 
 TOKEN = "t0ken-for-tests"
 
@@ -24,6 +25,9 @@ class FakeHost:
         self.mem = {"test-01": 7.25, "test-02": 0.0}
         self.disk = {"test-01": 3.5, "test-02": 0.0}
         self.cpu = 0.25
+        self.calls, self.fail_on = [], None
+        self.gate = threading.Event()
+        self.gate.set()
 
     def running(self, slot): return self.up[slot]
     def overlay_free_gb(self, slot): return self.free[slot]
@@ -31,6 +35,25 @@ class FakeHost:
     def memory_gib(self, slot): return self.mem[slot]
     def overlay_used_gb(self, slot): return self.disk[slot]
     def host_cpu_busy(self): return self.cpu
+
+    # reset operations: recorded; a test can hold the reset open (gate) or make a step fail (fail_on)
+    def _step(self, *call):
+        self.calls.append(call)
+        self.gate.wait(5)
+        if self.fail_on == call[0]:
+            raise RuntimeError(f"{call[0]} failed")
+
+    def power_off(self, slot):
+        self._step("power_off", slot)
+        self.up[slot] = False
+
+    def recreate_overlay(self, slot, image):
+        self._step("recreate_overlay", slot, image)
+        self.images[slot] = image
+
+    def start(self, slot):
+        self._step("start", slot)
+        self.up[slot] = True
 
 
 @pytest.fixture
@@ -78,6 +101,15 @@ def lock_path(tmp_path):
     return tmp_path / "deploy.lock"
 
 
+ssh_ok = {}
+
+
+@pytest.fixture(autouse=True)
+def _ssh_answers():
+    ssh_ok.clear()
+    yield ssh_ok
+
+
 @pytest.fixture
 def server(host, stats, lock_path, ssh_banner_port, closed_port):
     slots = [
@@ -85,7 +117,9 @@ def server(host, stats, lock_path, ssh_banner_port, closed_port):
         {"slot": "test-02", "ssh_host": "127.0.0.1", "ssh_port": closed_port},
     ]
     guests = Guests(host, slots, lock_path, stats)
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(guests, stats, TOKEN))
+    resets = Resets(host, ["test-01", "test-02"], ["codex-a.qcow2", "codex-b.qcow2"], lock_path, stats,
+                    lambda slot: ssh_ok.get("v", True))
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(guests, stats, TOKEN, resets))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{httpd.server_address[1]}"
     yield base
@@ -100,8 +134,8 @@ def token():
 
 @pytest.fixture
 def call():
-    def do(base, path, token=TOKEN, method="GET"):
-        req = urllib.request.Request(base + path, method=method)
+    def do(base, path, token=TOKEN, method="GET", body=None):
+        req = urllib.request.Request(base + path, method=method, data=body)
         if token:
             req.add_header("Authorization", f"Bearer {token}")
         try:
