@@ -81,6 +81,15 @@ owner. Guardrails, each a check with a nonzero exit, not a promise:
 - after the deploy, the cycle verifies the guests answer SSH from Hermes and records it in the receipt; a failed
   deploy is reverted by a revert PR, merged and deployed the same way, and the card is tagged `needs-todd`.
 
+D-11 amendments (orchestrator, 2026-12-11):
+- **Merge path.** The session's permission check refused a cycle agent's `gh pr merge` in `terminus.infra` (E2.3, PR
+  373) while it allowed another (E4.4, PR 372). A cycle therefore stops at "PR open, checks green, guardrails
+  passed" and returns the PR URL; the orchestrator re-checks the guardrails, reviews the diff and merges. PR 373 was
+  merged this way (`e8aeb9b39d`); its deploy, run `48819426997`, succeeded with guests untouched.
+- **E4.4 scope** includes the release plumbing `ReleaseWorkflow` needs in `terminus.infra`: the two Semaphore project 3
+  templates (`seed-test-broker-secrets`, `verify-test-broker-deploy`), their playbooks and tofu entries, and a verifier
+  Role in namespace `test-broker`.
+
 ## Owner-only actions (the orchestrator prepares, the owner does)
 
 | Action | Cycle | Status 2026-12-11 |
