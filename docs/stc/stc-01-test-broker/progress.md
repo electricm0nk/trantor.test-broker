@@ -51,6 +51,7 @@ artifact_type: progress
 
 - E1.1 (TB-16): skeleton, CI green (run 48814489010), config schemas; receipt `artifacts/epic_1/E1.1_cycle_receipt.md`.
 - E1.3 (TB-18): the 170 empty-guest-list runs explained and counted (40 smoke, 90 local-only input, 39 forced, 1 probe); receipt `artifacts/epic_1/E1.3_cycle_receipt.md`, findings `E1.3_findings.md`.
+- E4.1 (TB-25): SQLite lease store and state machine, 16 scoped tests; receipt `artifacts/epic_4/E4.1_cycle_receipt.md`.
 
 ## DISCOVERED
 
