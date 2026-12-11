@@ -15,14 +15,14 @@ artifact_type: progress
 | 3 | 0 | 0 | 0 | 2 | TB-23..TB-24 |
 | 4 | 0 | 0 | 0 | 5 | TB-25..TB-29 |
 | 5 | 0 | 0 | 0 | 4 | TB-30..TB-33 |
-| 6 | 0 | 0 | 0 | 3 | TB-34..TB-36 |
+| 6 | 1 | 0 | 0 | 2 | TB-34..TB-36 |
 | 7 | 0 | 0 | 0 | 3 | TB-37..TB-39 |
 | 8 | 1 | 0 | 0 | 2 | TB-40..TB-42 |
 | 9 | 0 | 0 | 0 | 3 | TB-43..TB-45 |
 | 10 | 0 | 0 | 0 | 3 | TB-46..TB-48 |
 | 11 | 0 | 0 | 0 | 2 | TB-49..TB-50 |
 | 12 | 0 | 0 | 0 | 1 | TB-51 |
-| **Total** | **4** | **0** | **0** | **32** | |
+| **Total** | **5** | **0** | **0** | **31** | |
 
 ## Cycle log
 
@@ -51,6 +51,10 @@ artifact_type: progress
 
 - 32 scoped tests, 108 total green. Default-and-flag: idle shut-off ignores min_warm on fast slots; health.py adds free/dirty->quarantine edges itself. Not wired into broker/api.py (outside the file list); see receipt Notes. Receipt: `artifacts/epic_4/E4.3_cycle_receipt.md`.
 
+### Cycle E6.2 - Proxmox provider (TB-35) complete
+
+- 14 scoped tests (`-k proxmox`), 140 total green against a fake Proxmox API. Default-and-flag: template = VM named as the pool image; min_warm applies to elastic VMs per pool. Not wired into the broker yet. Receipt: `artifacts/epic_6/E6.2_cycle_receipt.md`.
+
 ## TODO
 
 33 criteria (`epic-breakdown.md`).
@@ -67,6 +71,7 @@ artifact_type: progress
 - E9.1 (TB-43): `python -m agent.join join|drain`, fence self-check, heartbeat 30 s, drain; 18 tests in the criterion's `-k` selection, 58 in `tests/agent`; receipt `artifacts/epic_9/E9.1_cycle_receipt.md`. Default-and-flag broker contract for E9.2 is in the receipt notes (PUT reply carries `leases`). Not run on a live laptop (E9.3).
 - E4.3 (TB-27): terminus provider, health checks, quarantine with one reset, routing, idle shut-off; receipt `artifacts/epic_4/E4.3_cycle_receipt.md`. Router/Monitor not yet called by the API or a loop.
 - E9.2 (TB-44): `broker/hosts.py` registry (join/heartbeat/drain/leave, 90 s expiry ends leases, median-seconds scoring per image); 9 tests in the criterion's `-k` selection, 61 in `tests/broker`; receipt `artifacts/epic_9/E9.2_cycle_receipt.md`. Default-and-flag: approval row holds `token_sha256`, slots are tier `temporary` machines. Not yet routed by `api.py` or `routing.py`.
+- E6.2 (TB-35): `broker/providers/proxmox.py` clone/fence/start/health/destroy, budget, idle reap, start sweep; receipt `artifacts/epic_6/E6.2_cycle_receipt.md`. Fake API only; not run on live Proxmox.
 
 ## DISCOVERED
 
