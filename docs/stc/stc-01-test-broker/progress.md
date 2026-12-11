@@ -79,6 +79,10 @@ artifact_type: progress
 
 - Deploy run 48819426997 recorded in the E2.3 receipt (success, guests untouched, ssh_ok=False image= for both). terminus.infra PR 375 open, 4 checks green, not merged: agent copy re-synced to 006c3b0d015f, slot `disk`/`size_gib: 160`, `agent_images` {codex-tools: current gold file}, fence accept for ssh ports 2222/2223. Remainder: orchestrator merge and deploy; then the deploy log must show `ssh_ok=True` and a non-empty image for both guests. Default-and-flag: `disk` is `test-NN/disk.qcow2` relative to overlay_dir `/home/vm-runner/guests`.
 
+### Cycle E7.1 - image library builder (TB-37) partial
+
+- `builder/` pipeline (base script, per-repo tools/warm-up at one pinned commit, flatten, secret scan that refuses, smoke hook, upload, sha256 in `config/images.yml`, last good kept) with 24 tests against a fake backend (186 total); live pieces in `builder/live.py` untested; Semaphore job definition `ops/semaphore/build-image.yml`. The `test-image/` contract for E7.2, E8.2, E8.3 is `builder/README.md`. Remainder: live build after the fence proof (TB-34). Receipt: `artifacts/epic_7/E7.1_cycle_receipt.md`.
+
 ## TODO
 
 33 criteria (`epic-breakdown.md`).
@@ -109,6 +113,8 @@ artifact_type: progress
 - E6.1: `broker/providers/proxmox.py` create() never sets `firewall=1` on net0 (fence inert without it), nor a public nameserver or `dhcp=1`; fix before the first elastic lease.
 - E2.2-fix: agent takes per-slot `disk`/`size_gib` and an `images` map (name -> backing path); ssh_ok False cause is the vm-runner nftables fence rejecting 127.0.0.0/8. E2.3b (terminus.infra) must add `ip daddr 127.0.0.1 tcp dport { 2222, 2223 } accept` before the reject in chain `fence`, set `agent_slots` disk/size_gib, `agent_images` as a map, and re-sync the agent copy. Details in the E2.2 receipt Rework section.
 - E2.3: the agent's overlay layout (fixed on the agent side by E2.2-fix) (`<overlay_dir>/<slot>.qcow2`, backing-image size) does not match the guests' (`guests/<name>/disk.qcow2`, 80 GB in the playbook, 160 GiB live). An `agent/` cycle must add a per-slot overlay path and a size before E2.4 can prove a reset; the role's `agent_images` stays `[]` until then. The agent code in terminus.infra is a copy (`SOURCE` holds the commit) and needs a re-sync per agent change.
+
+- E7.1: the Proxmox API token cannot export a VM disk, so the builder needs a host-level credential (`PVE_SSH`) for `qm`, `pvesm path`, `qemu-img`; owner decision, listed in `builder/README.md`. Fourdogs is one image fed by three repos (`extra_repos` in `images.yml`).
 
 ## Open blockers
 
