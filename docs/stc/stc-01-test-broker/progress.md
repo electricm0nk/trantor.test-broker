@@ -55,6 +55,10 @@ artifact_type: progress
 
 - 14 scoped tests (`-k proxmox`), 140 total green against a fake Proxmox API. Default-and-flag: template = VM named as the pool image; min_warm applies to elastic VMs per pool. Not wired into the broker yet. Receipt: `artifacts/epic_6/E6.2_cycle_receipt.md`.
 
+### Cycle E6.1 - Proxmox fence (TB-34) blocked-escalated
+
+- Pool `test`, token rights (16 privileges on pool, storage, bridge only, no Sys.*) and group `test-fence` verified live read-only from Hermes. Rules and datacenter state are unreadable by the token (403 Sys.Audit, intended). Prepared `ops/owner/proxmox-datacenter-firewall.sh` and `ops/owner/proxmox-fence-proof.sh`; card tagged `needs-todd` with the commands. Receipt: `artifacts/epic_6/E6.1_cycle_receipt.md`.
+
 ## TODO
 
 33 criteria (`epic-breakdown.md`).
@@ -80,7 +84,8 @@ artifact_type: progress
 - E1.2: guest disks are 160 GiB now while `terminus.infra` says `disk_gb: 80`; owner to reconcile. The test door does not log why a send failed, so E4.3 and the agent must record it.
 - E4.3: follow-ups outside its file list: wire Router/Monitor into broker/api.py and a 60 s loop; add `broker.providers` to pyproject `packages`; fold the quarantine edges into leases.py TRANSITIONS; the broker needs an ssh key for the guests (probe untested live).
 - E9.2: follow-ups outside its file list, needed before E9.3: `broker/api.py` routes `/hosts` to `broker.hosts.handle` before the project-token check, calls `Hosts.sweep()` in its loop, merges `Hosts.ssh` into its machine map, feeds `Hosts.record_run`; `Router` treats tier `temporary` as a third tier using `Hosts.order`; `config/check.py` validates `temporary_hosts`.
+- E6.1: `broker/providers/proxmox.py` create() never sets `firewall=1` on net0 (fence inert without it), nor a public nameserver or `dhcp=1`; fix before the first elastic lease.
 
 ## Open blockers
 
-(none)
+- E6.1 (TB-34): owner runs `APPLY=1 ops/owner/proxmox-datacenter-firewall.sh`, then `TEMPLATE=<vmid> ops/owner/proxmox-fence-proof.sh`. Gates E6.3 and E7.1.
