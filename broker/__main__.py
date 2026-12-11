@@ -1,7 +1,8 @@
 """Run the broker: python -m broker.
 
 Env: BROKER_CONFIG (dir with pools.yml, machines.yml), BROKER_TOKEN_DIR (one file per project), BROKER_AGENT_DIR (files
-`token` and `url`: Vault hermes/test-broker/agent), BROKER_PROXMOX_DIR (files `token_id`, `token_secret`, `api_url`,
+`token` and `url`: Vault hermes/test-broker/agent), BROKER_SSH_DIR (files `private_key`, `known_hosts`: Vault hermes/test-broker/vm-runner-ssh; default /run/broker-ssh,
+absent means keyless probes), BROKER_PROXMOX_DIR (files `token_id`, `token_secret`, `api_url`,
 optional `pool`: Vault hermes/test-broker/proxmox; absent means no elastic tier), BROKER_DB, BROKER_PORT,
 BROKER_TICK_S (health loop interval, default 60).
 """
@@ -16,7 +17,7 @@ import yaml
 
 from broker.api import make_server
 from broker.auth import Auth
-from broker.health import INTERVAL_S, Monitor
+from broker.health import INTERVAL_S, Monitor, setup_ssh
 from broker.leases import Leases
 from broker.providers.proxmox import ProxmoxProvider, PveApi
 from broker.providers.terminus import TerminusProvider
@@ -117,6 +118,7 @@ def build(config_dir, token_dir, db, addr=("0.0.0.0", 8080), agent_dir=None, pro
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     env = os.environ
+    setup_ssh(env.get("BROKER_SSH_DIR", "/run/broker-ssh"))
     b = build(env.get("BROKER_CONFIG", "/app/config"), env.get("BROKER_TOKEN_DIR", "/run/broker-tokens"),
               env.get("BROKER_DB", "/data/broker.db"), ("0.0.0.0", int(env.get("BROKER_PORT", "8080"))),
               agent_dir=env.get("BROKER_AGENT_DIR", "/run/broker-agent"),

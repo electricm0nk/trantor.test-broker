@@ -71,6 +71,10 @@ artifact_type: progress
 
 - Image `ghcr.io/electricm0nk/test-broker:0.1.1` built by release run 48818466340 (run number 1: it is per workflow). terminus.infra PR 372 merged (4 of 4 checks green): namespace, PVC, ExternalSecrets, Deployment, Service, cert, ingress, Argo app (auto-sync off), ServiceMonitor and 3 alerts. The promote job and Temporal ReleaseWorkflow did not run: repo secrets `TERMINUS_INFRA_TOKEN`, `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` are missing on this repo (owner step, exact commands in the receipt). Receipt: `artifacts/epic_4/E4.4_cycle_receipt.md`.
 
+### Cycle E4.4d - ssh key for the health probe, guest ssh ports for k3s (TB-28) complete
+
+- Broker: `BROKER_SSH_DIR` (default `/run/broker-ssh`, files `private_key`, `known_hosts`) feeds `ssh_probe` with `-i`, pinned known_hosts, StrictHostKeyChecking, IdentitiesOnly; absent keeps keyless probes with one warning; an open-mode key is copied to a 0600 temp file. 196 tests pass. Dockerfile now installs openssh-client (new release image needed). terminus.infra PR 377 (4 of 4 green, not merged): ExternalSecret `test-broker-ssh` mounted at `/run/broker-ssh`, and guest ssh ports opened to the k3s nodes via the role's `agent_clients`. Owner: key pair, Vault `hermes/test-broker/vm-runner-ssh`, public key in `guest_authorized_keys` (a change rebuilds the guests). Receipt: `artifacts/epic_4/E4.4d_cycle_receipt.md`.
+
 ### Cycle E4.4c - agent and Proxmox secret mounts (TB-28) complete
 
 - terminus.infra PR 376 (open, 4 of 4 checks green, not merged): ExternalSecrets `test-broker-agent` (token from `test-broker/agent`, url `http://10.0.0.8:8480`) and `test-broker-proxmox`, mounted read-only at `/run/broker-agent` and `/run/broker-proxmox`; env defaults already match. `external-secrets-policy` is not in code: owner must grant `hermes/data/test-broker/*` and metadata. E4.5 still needs a vm-runner ssh key (proposed `hermes/test-broker/vm-runner-ssh`) and ufw rules for guest ssh ports 2222/2223 for the k3s nodes. Receipt: `artifacts/epic_4/E4.4c_cycle_receipt.md`.

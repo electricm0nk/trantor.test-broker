@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from broker.health import PROBE_SCRIPT, ssh_probe
@@ -66,3 +68,44 @@ def test_provider_ssh_probe_runs_one_fixed_script_with_the_pool_marker():
     obs = ssh_probe(m, "rustc --version", run=lambda argv, **kw: calls.append(argv) or R)
     assert obs == GOOD and calls[0][-1] == PROBE_SCRIPT.format(marker="rustc --version")
     assert "BatchMode=yes" in calls[0] and "2222" in calls[0]
+
+
+def _keydir(tmp_path, mode):
+    d = tmp_path / "ssh"
+    d.mkdir()
+    (d / "private_key").write_text("k\n")
+    (d / "private_key").chmod(mode)
+    (d / "known_hosts").write_text("h\n")
+    return d
+
+
+def test_ssh_probe_uses_the_mounted_key_and_pinned_known_hosts(tmp_path):
+    from broker import health
+    d = _keydir(tmp_path, 0o400)
+    health.setup_ssh(d)
+    class R:
+        returncode, stdout = 0, "avail_kb=52428800\nwrite_ok=1\nstale_sync=0\nmarker_ok=1\n"
+    calls = []
+    m = Machine("test-01", "fast", "codex", "10.0.0.8", 2222, "test-01")
+    try:
+        ssh_probe(m, "x", run=lambda argv, **kw: calls.append(argv) or R)
+    finally:
+        health.setup_ssh(tmp_path / "absent")
+    a = calls[0]
+    assert a[a.index("-i") + 1] == str(d / "private_key")
+    for o in (f"UserKnownHostsFile={d / 'known_hosts'}", "StrictHostKeyChecking=yes", "BatchMode=yes", "IdentitiesOnly=yes"):
+        assert o in a
+
+
+def test_setup_ssh_copies_an_open_key_to_a_private_file_and_warns_when_absent(tmp_path, caplog):
+    from broker import health
+    d = _keydir(tmp_path, 0o644)
+    try:
+        health.setup_ssh(d)
+        key = health._SSH["key"]
+        assert key != str(d / "private_key") and Path(key).read_text() == "k\n" and (Path(key).stat().st_mode & 0o077) == 0
+        caplog.clear()
+        health.setup_ssh(tmp_path / "absent")
+        assert health._SSH is None and "no ssh key" in caplog.text
+    finally:
+        health.setup_ssh(tmp_path / "absent")

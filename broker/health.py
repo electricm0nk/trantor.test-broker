@@ -1,7 +1,11 @@
 """Health checks (thresholds from the E1.2 findings) and the Monitor that drives resets, quarantine and idle shut-off."""
 import logging
+import os
+import shutil
 import socket
 import subprocess
+import tempfile
+from pathlib import Path
 
 from broker.leases import TRANSITIONS
 from broker.providers import Busy, Health
@@ -40,9 +44,30 @@ def parse_probe(text):
             "stale_sync": kv.get("stale_sync") == "1", "marker_ok": kv.get("marker_ok") == "1"}
 
 
+_SSH = None   # {"key", "known_hosts"} once setup_ssh found the mounted files
+
+
+def setup_ssh(d):
+    """Call once at start. Files `private_key` and `known_hosts` in d; absent means the old keyless ssh, with one warning."""
+    global _SSH
+    key, kh = Path(d) / "private_key", Path(d) / "known_hosts"
+    if not (key.is_file() and kh.is_file()):
+        _SSH = None
+        log.warning("no ssh key and known_hosts in %s: health probes run ssh without a key", d)
+        return
+    path = str(key)
+    if key.stat().st_mode & 0o077:   # ssh refuses a key others can read; a mounted secret may be 0644
+        fd, path = tempfile.mkstemp(prefix="broker-ssh-")
+        with os.fdopen(fd, "wb") as out, key.open("rb") as src:
+            shutil.copyfileobj(src, out)
+    _SSH = {"key": path, "known_hosts": str(kh)}
+
+
 def ssh_probe(m, marker, user="vm-runner", run=subprocess.run):
     """One fixed remote script per check round; nothing a client sent reaches it. Marker comes from config/pools.yml."""
-    argv = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-p", str(m.ssh_port), f"{user}@{m.host}",
+    keyed = ["-i", _SSH["key"], "-o", f"UserKnownHostsFile={_SSH['known_hosts']}", "-o", "StrictHostKeyChecking=yes",
+             "-o", "IdentitiesOnly=yes"] if _SSH else []
+    argv = ["ssh", *keyed, "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-p", str(m.ssh_port), f"{user}@{m.host}",
             PROBE_SCRIPT.format(marker=marker)]
     r = run(argv, capture_output=True, text=True, timeout=30)
     if r.returncode != 0:
