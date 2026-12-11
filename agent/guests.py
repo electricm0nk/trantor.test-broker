@@ -5,6 +5,7 @@ import os
 import shutil
 import socket
 import subprocess
+import time
 from pathlib import Path
 
 URI = "qemu:///session"
@@ -14,10 +15,18 @@ def _run(argv):
     return subprocess.run(argv, capture_output=True, text=True, timeout=10, check=False).stdout
 
 
+def _do(argv):
+    """Run a command that must succeed; the error carries the command name and its stderr, never the environment."""
+    r = subprocess.run(argv, capture_output=True, text=True, timeout=120, check=False)
+    if r.returncode:
+        raise RuntimeError(f"{argv[0]} failed ({r.returncode}): {r.stderr.strip()[:200]}")
+
+
 class Virsh:
-    def __init__(self, overlay_dir, run=_run, proc_stat="/proc/stat"):
+    def __init__(self, overlay_dir, run=_run, proc_stat="/proc/stat", image_dir=None, do=_do):
         self.dir = Path(overlay_dir)
-        self.run = run
+        self.run, self.do = run, do
+        self.image_dir = Path(image_dir) if image_dir else None
         self.proc_stat = proc_stat
         self._cpu = None
 
@@ -26,6 +35,18 @@ class Virsh:
 
     def running(self, slot):
         return self.run(["virsh", "-c", URI, "domstate", slot]).strip() == "running"
+
+    def power_off(self, slot):
+        self.do(["virsh", "-c", URI, "destroy", slot])
+
+    def recreate_overlay(self, slot, image):
+        """Fresh copy-on-write overlay on a library image; the domain's own cloud-init seed is untouched."""
+        self._overlay(slot).unlink(missing_ok=True)
+        self.do(["qemu-img", "create", "-f", "qcow2", "-F", "qcow2", "-b", str(self.image_dir / image),
+                 str(self._overlay(slot))])
+
+    def start(self, slot):
+        self.do(["virsh", "-c", URI, "start", slot])
 
     def memory_gib(self, slot):
         if not self.running(slot):
@@ -80,6 +101,15 @@ def lock_held(path):
             fcntl.flock(f, fcntl.LOCK_UN)
     except FileNotFoundError:
         pass
+    return False
+
+
+def wait_ssh(slot, host, port, timeout, sleep=2.0):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if ssh_answers(host, port):
+            return True
+        time.sleep(sleep)
     return False
 
 
