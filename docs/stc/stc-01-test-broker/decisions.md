@@ -84,3 +84,7 @@ proofs run from Hermes, the box the `terminus` guests already accept. Codex's ow
 ## Cycle decisions
 
 (Added by cycles as `D-<epic>.<cycle>-<n>`.)
+
+**D-1.1-1 HTTP framework (provisional, E1.1).** Broker and agent use the standard library `http.server`
+(`ThreadingHTTPServer`), as `technical-design.md` prefers; the only runtime dependency is `pyyaml` (config files).
+Revisit only if a test in E2.1 or E4.2 shows it insufficient.

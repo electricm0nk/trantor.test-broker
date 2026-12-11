@@ -1,0 +1,4 @@
+fast:
+  - {name: test-01, host: 10.0.0.8, ssh_port: 2222, slot: test-01, vcpu: 4, gib: 16}
+  - {name: test-02, host: 10.0.0.8, ssh_port: 2223, slot: test-02, vcpu: 4, gib: 16}
+temporary_hosts: []

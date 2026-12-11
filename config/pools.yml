@@ -1,0 +1,6 @@
+pools:
+  codex:      {image: codex,      projects: [codex],      tiers: [fast, elastic], min_warm: 1, idle_min: 15, marker: "rustc --version"}
+  tripbinder: {image: tripbinder, projects: [tripbinder], tiers: [fast, elastic], min_warm: 0, idle_min: 10, marker: "flutter --version"}
+  fourdogs:   {image: fourdogs,   projects: [fourdogs],   tiers: [fast, elastic], min_warm: 0, idle_min: 10, marker: "go version"}
+elastic_budget: {max_vms: 4, max_gib: 64, max_vcpu: 16}
+kinds: {cargo-test: 1500, desktop-npm: 600, build: 900, verify: 9000, other: 1500}   # seed caps in seconds

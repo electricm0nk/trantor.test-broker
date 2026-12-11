@@ -1,0 +1,27 @@
+[project]
+name = "trantor-test-broker"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["broker", "agent", "lease", "builder", "config"]
+
+[tool.setuptools.package-data]
+config = ["*.yml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["tools"]
