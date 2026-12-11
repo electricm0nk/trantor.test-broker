@@ -24,7 +24,8 @@ def main(ca, tag, wid, deadline=1800):
                                      data=None if body is None else json.dumps(body).encode())
         try:
             with op.open(req, timeout=20) as r:
-                return r.status, json.loads(r.read() or b"{}")
+                raw = r.read()  # the UI front page (fetched for the CSRF cookie) is HTML, not JSON
+                return r.status, json.loads(raw) if "json" in r.headers.get("content-type", "") and raw else {}
         except urllib.error.HTTPError as e:
             return e.code, {}
 
