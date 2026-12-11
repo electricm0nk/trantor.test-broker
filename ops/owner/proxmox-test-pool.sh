@@ -45,7 +45,8 @@ trap 'ssh "${SSH_OPTS[@]}" -O exit "$PVE_SSH" 2>/dev/null || true' EXIT
 say "connecting to $PVE_SSH (set PVE_SSH to the same user@host you use by hand, e.g. PVE_SSH=root@trantor)"
 ssh "${SSH_OPTS[@]}" "$PVE_SSH" true || die "cannot ssh to $PVE_SSH"
 
-pve() { ssh "${SSH_OPTS[@]}" "$PVE_SSH" "$@"; }
+# ssh hands the remote side one command line, so quote every argument for it.
+pve() { ssh "${SSH_OPTS[@]}" "$PVE_SSH" "$(printf '%q ' "$@")"; }
 
 say "== Proxmox $(pve pveversion | head -1)"
 
