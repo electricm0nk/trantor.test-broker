@@ -13,7 +13,7 @@ artifact_type: progress
 | 1 | 3 | 0 | 0 | 0 | TB-16..TB-18 |
 | 2 | 2 | 0 | 0 | 2 | TB-19..TB-22 |
 | 3 | 0 | 0 | 0 | 2 | TB-23..TB-24 |
-| 4 | 0 | 0 | 0 | 5 | TB-25..TB-29 |
+| 4 | 0 | 1 | 0 | 4 | TB-25..TB-29 |
 | 5 | 0 | 0 | 0 | 4 | TB-30..TB-33 |
 | 6 | 1 | 0 | 0 | 2 | TB-34..TB-36 |
 | 7 | 0 | 0 | 0 | 3 | TB-37..TB-39 |
@@ -59,6 +59,10 @@ artifact_type: progress
 
 - Pool `test`, token rights (16 privileges on pool, storage, bridge only, no Sys.*) and group `test-fence` verified live read-only from Hermes. Rules and datacenter state are unreadable by the token (403 Sys.Audit, intended). Prepared `ops/owner/proxmox-datacenter-firewall.sh` and `ops/owner/proxmox-fence-proof.sh`; card tagged `needs-todd` with the commands. Receipt: `artifacts/epic_6/E6.1_cycle_receipt.md`.
 
+### Cycle E4.4 - release path to k3s (TB-28) partial
+
+- Image `ghcr.io/electricm0nk/test-broker:0.1.1` built by release run 48818466340 (run number 1: it is per workflow). terminus.infra PR 372 merged (4 of 4 checks green): namespace, PVC, ExternalSecrets, Deployment, Service, cert, ingress, Argo app (auto-sync off), ServiceMonitor and 3 alerts. The promote job and Temporal ReleaseWorkflow did not run: repo secrets `TERMINUS_INFRA_TOKEN`, `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` are missing on this repo (owner step, exact commands in the receipt). Receipt: `artifacts/epic_4/E4.4_cycle_receipt.md`.
+
 ## TODO
 
 33 criteria (`epic-breakdown.md`).
@@ -73,13 +77,15 @@ artifact_type: progress
 - E8.1 (TB-40): `lab-lease run|status` single-file client, 4 tests against a real broker and a stand-in ssh; any non-200 from the broker runs locally (default-and-flag); receipt `artifacts/epic_8/E8.1_cycle_receipt.md`. Not yet run against a real guest (E8.2).
 - E2.2 (TB-20): agent `POST /guests/<slot>/reset` (image or null = blank), `GET /jobs/<id>`, 409 on deploy lock or running reset, 400 on unapproved image; 25 tests in the criterion's `-k` selection, 40 in `tests/agent`; receipt `artifacts/epic_2/E2.2_cycle_receipt.md`. Not run on live libvirt (E2.3/E2.4). Pre-existing: `ruff check .` flags 3 items in E1.3's `classify.py` artifact.
 - E9.1 (TB-43): `python -m agent.join join|drain`, fence self-check, heartbeat 30 s, drain; 18 tests in the criterion's `-k` selection, 58 in `tests/agent`; receipt `artifacts/epic_9/E9.1_cycle_receipt.md`. Default-and-flag broker contract for E9.2 is in the receipt notes (PUT reply carries `leases`). Not run on a live laptop (E9.3).
+- E4.4 (TB-28, partial): see cycle log; first image 0.1.1, PR 372 merged, owner secrets and Semaphore templates pending.
 - E4.3 (TB-27): terminus provider, health checks, quarantine with one reset, routing, idle shut-off; receipt `artifacts/epic_4/E4.3_cycle_receipt.md`. Router/Monitor not yet called by the API or a loop.
 - E9.2 (TB-44): `broker/hosts.py` registry (join/heartbeat/drain/leave, 90 s expiry ends leases, median-seconds scoring per image); 9 tests in the criterion's `-k` selection, 61 in `tests/broker`; receipt `artifacts/epic_9/E9.2_cycle_receipt.md`. Default-and-flag: approval row holds `token_sha256`, slots are tier `temporary` machines. Not yet routed by `api.py` or `routing.py`.
 - E6.2 (TB-35): `broker/providers/proxmox.py` clone/fence/start/health/destroy, budget, idle reap, start sweep; receipt `artifacts/epic_6/E6.2_cycle_receipt.md`. Fake API only; not run on live Proxmox.
 
 ## DISCOVERED
 
-- Actions run numbers already count CI runs, so the first release run will not be `0.1.1` by default (D-5); E4.4 records the real value.
+- E4.4: Actions run numbers are per workflow, so the first release image is `0.1.1` (the earlier DISCOVERED note was wrong). ReleaseWorkflow also needs Semaphore project 3 templates `seed-test-broker-secrets` and `verify-test-broker-deploy` (playbooks plus tofu entries) that D-11's file list for E4.4 does not allow; a second terminus.infra PR is needed before the first release can complete. The broker had no process entrypoint; `broker/__main__.py` was added (health/routing loop still unwired).
+
 - E1.3: the 170 runs are not a cargo-guard bypass (the door counted their cargo); agents forced local with `RUN_TESTS_GUESTS=` per the STC-47 prefix rule and the smoke note. Fix lives in E5.3 (`--needs`), E7 (Xvfb in image), E10.1 (count rule); see findings.
 - E1.2: guest disks are 160 GiB now while `terminus.infra` says `disk_gb: 80`; owner to reconcile. The test door does not log why a send failed, so E4.3 and the agent must record it.
 - E4.3: follow-ups outside its file list: wire Router/Monitor into broker/api.py and a 60 s loop; add `broker.providers` to pyproject `packages`; fold the quarantine edges into leases.py TRANSITIONS; the broker needs an ssh key for the guests (probe untested live).
