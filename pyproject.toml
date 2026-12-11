@@ -24,4 +24,4 @@ pythonpath = ["."]
 
 [tool.ruff]
 line-length = 110
-extend-exclude = ["tools"]
+extend-exclude = ["tools", "docs"]
