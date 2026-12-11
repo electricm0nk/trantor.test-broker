@@ -63,6 +63,10 @@ artifact_type: progress
 
 - Image `ghcr.io/electricm0nk/test-broker:0.1.1` built by release run 48818466340 (run number 1: it is per workflow). terminus.infra PR 372 merged (4 of 4 checks green): namespace, PVC, ExternalSecrets, Deployment, Service, cert, ingress, Argo app (auto-sync off), ServiceMonitor and 3 alerts. The promote job and Temporal ReleaseWorkflow did not run: repo secrets `TERMINUS_INFRA_TOKEN`, `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` are missing on this repo (owner step, exact commands in the receipt). Receipt: `artifacts/epic_4/E4.4_cycle_receipt.md`.
 
+### Cycle E2.3 - terminus.infra: agent, deploy lock, ufw, scrape (TB-21) partial
+
+- terminus.infra PR 373 open, 5 checks green; role `lab_test_agent`, flock in `provision-guests.yml`, Vault token via AppRole, scrape `terminus-node`. Merge refused by the permission check (`gh pr merge 373 ...`, D-11 notwithstanding), so no deploy yet; card tagged `needs-todd` with the exact steps. Default-and-flag: agent code copied into the role; agent metrics ride the node exporter textfile; `images: []` so resets are refused until the overlay layout is matched. Receipt: `artifacts/epic_2/E2.3_cycle_receipt.md`.
+
 ## TODO
 
 33 criteria (`epic-breakdown.md`).
@@ -91,7 +95,9 @@ artifact_type: progress
 - E4.3: follow-ups outside its file list: wire Router/Monitor into broker/api.py and a 60 s loop; add `broker.providers` to pyproject `packages`; fold the quarantine edges into leases.py TRANSITIONS; the broker needs an ssh key for the guests (probe untested live).
 - E9.2: follow-ups outside its file list, needed before E9.3: `broker/api.py` routes `/hosts` to `broker.hosts.handle` before the project-token check, calls `Hosts.sweep()` in its loop, merges `Hosts.ssh` into its machine map, feeds `Hosts.record_run`; `Router` treats tier `temporary` as a third tier using `Hosts.order`; `config/check.py` validates `temporary_hosts`.
 - E6.1: `broker/providers/proxmox.py` create() never sets `firewall=1` on net0 (fence inert without it), nor a public nameserver or `dhcp=1`; fix before the first elastic lease.
+- E2.3: the agent's overlay layout (`<overlay_dir>/<slot>.qcow2`, backing-image size) does not match the guests' (`guests/<name>/disk.qcow2`, 80 GB in the playbook, 160 GiB live). An `agent/` cycle must add a per-slot overlay path and a size before E2.4 can prove a reset; the role's `agent_images` stays `[]` until then. The agent code in terminus.infra is a copy (`SOURCE` holds the commit) and needs a re-sync per agent change.
 
 ## Open blockers
 
+- E2.3 (TB-21): `gh pr merge 373 -R electricm0nk/terminus.infra --squash --delete-branch` was refused by the session permission check (D-11 notwithstanding); the merge triggers `Deploy terminus KVM host`. Steps are in the PR comment and on the card.
 - E6.1 (TB-34): owner runs `APPLY=1 ops/owner/proxmox-datacenter-firewall.sh`, then `TEMPLATE=<vmid> ops/owner/proxmox-fence-proof.sh`. Gates E6.3 and E7.1.

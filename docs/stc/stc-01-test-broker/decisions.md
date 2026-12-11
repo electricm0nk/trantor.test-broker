@@ -102,3 +102,5 @@ owner. Guardrails, each a check with a nonzero exit, not a promise:
 **D-1.1-1 HTTP framework (provisional, E1.1).** Broker and agent use the standard library `http.server`
 (`ThreadingHTTPServer`), as `technical-design.md` prefers; the only runtime dependency is `pyyaml` (config files).
 Revisit only if a test in E2.1 or E4.2 shows it insufficient.
+
+**D-2.3-1 Agent metrics and code delivery (provisional, E2.3).** Prometheus scrapes `terminus` (node exporter, `10.0.0.8:9100`); the agent's `/metrics` reach it through the node exporter textfile directory so the agent token stays on `terminus`. The agent code is delivered as a copy inside the `terminus.infra` role (this repo is private; source commit recorded in `files/agent/SOURCE`). Alternative not taken: a Prometheus scrape with a bearer token from an ExternalSecret (a missing secret would stop the cluster's Prometheus). Affects E3.1, E4.4, E10.1.
