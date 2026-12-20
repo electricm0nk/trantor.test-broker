@@ -79,7 +79,7 @@ def _keydir(tmp_path, mode):
     return d
 
 
-def test_ssh_probe_uses_the_mounted_key_and_pinned_known_hosts(tmp_path):
+def test_ssh_probe_uses_the_mounted_key_and_does_not_pin_host_keys(tmp_path):
     from broker import health
     d = _keydir(tmp_path, 0o400)
     health.setup_ssh(d)
@@ -93,7 +93,7 @@ def test_ssh_probe_uses_the_mounted_key_and_pinned_known_hosts(tmp_path):
         health.setup_ssh(tmp_path / "absent")
     a = calls[0]
     assert a[a.index("-i") + 1] == str(d / "private_key")
-    for o in (f"UserKnownHostsFile={d / 'known_hosts'}", "StrictHostKeyChecking=yes", "BatchMode=yes", "IdentitiesOnly=yes"):
+    for o in ("UserKnownHostsFile=/dev/null", "StrictHostKeyChecking=no", "BatchMode=yes", "IdentitiesOnly=yes"):   # a reset changes the host key
         assert o in a
 
 
