@@ -67,8 +67,10 @@ def setup_ssh(d):
 
 
 def ssh_probe(m, marker, run=subprocess.run):
+    # No host key pinning: every reset gives the guest a new host key, so a pinned list fails the first check after
+    # each lease (seen live 2026-12-20). The mounted known_hosts file is no longer read; lab-lease does the same.
     """One fixed remote script per check round; nothing a client sent reaches it. Marker comes from config/pools.yml."""
-    keyed = ["-i", _SSH["key"], "-o", f"UserKnownHostsFile={_SSH['known_hosts']}", "-o", "StrictHostKeyChecking=yes",
+    keyed = ["-i", _SSH["key"], "-o", "UserKnownHostsFile=/dev/null", "-o", "StrictHostKeyChecking=no",
              "-o", "IdentitiesOnly=yes"] if _SSH else []
     argv = ["ssh", *keyed, "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-p", str(m.ssh_port), f"{m.user}@{m.host}",
             PROBE_SCRIPT.format(marker=marker)]
