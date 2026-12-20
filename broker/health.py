@@ -21,6 +21,9 @@ BANNER_TIMEOUT_S = 3
 EXTRA = {("free", "quarantine"), ("dirty", "quarantine")}
 
 PROBE_SCRIPT = (
+    # ssh runs this in a non-login shell; the images put their toolchain on PATH in ~/.profile or /etc/profile.d,
+    # so load what a login shell loads
+    'for f in /etc/profile "$HOME/.profile"; do if [ -f "$f" ]; then . "$f"; fi; done >/dev/null 2>&1;'
     'echo avail_kb=$(df --output=avail -k "$HOME" | tail -1 | tr -d " ");'
     'if dd if=/dev/zero of="$HOME/.broker-probe" bs=1M count=1 2>/dev/null && rm -f "$HOME/.broker-probe";'
     " then echo write_ok=1; else echo write_ok=0; fi;"
@@ -213,8 +216,15 @@ class Monitor:
             self._to(m.name, "checking")
 
     def _quarantine(self, m, now):
-        if m.name in self.jobs and self._job_done(m):
-            self._to(m.name, "checking")
+        if m.name in self.jobs:
+            if self._job_done(m):
+                self._to(m.name, "checking")
+        elif now - self.checked.get(m.name, 0) >= INTERVAL_S:
+            # No reset is running (it ended and the check failed, or a restart lost the job): look again each
+            # round, so a repaired machine comes back by itself. No second reset.
+            self.checked[m.name] = now
+            if self.p.health(m).ok:
+                self._to(m.name, "checking")
 
     def _checking(self, m, now):
         h = self.p.health(m)

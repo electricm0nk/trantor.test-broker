@@ -41,6 +41,8 @@ class TerminusProvider(Provider):
         if m.pool is None:   # blank slot: healthy when it holds no memory
             running = self._guests()[m.slot]["running"]
             return Health(not running, ("running",) if running else ())
+        if m.pool not in self.pools:   # the agent named an image that is no pool: unhealthy, not a crash of the round
+            return Health(False, ("image",))
         ok_banner = self.banner(m.host, m.ssh_port)
         obs = self.probe(m, self.pools[m.pool]["marker"]) if ok_banner else None
         return evaluate(ok_banner, obs)

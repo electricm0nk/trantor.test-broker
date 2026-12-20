@@ -163,7 +163,7 @@ The heartbeat reclaims a dead holder within 90 s. The cap only answers "alive bu
 ### 4.5 Health, reset, quarantine
 
 - Health every 60 s and before each hand-out: SSH banner, free disk over 10 GB, and the pool's marker (for example `rustc --version`).
-- A failed check or a reported sync failure sends a fast machine to `quarantine`, followed by one reset. An elastic machine is simply destroyed and replaced. A machine that is still bad after its reset stays out, and the broker raises an alert.
+- A failed check or a reported sync failure sends a fast machine to `quarantine`, followed by one reset. An elastic machine is simply destroyed and replaced. A machine that is still bad after its reset stays out, and the broker raises an alert. The broker checks a quarantined machine again on every round and takes it back when the check passes, with no second reset; this also covers a reset whose job was lost when the broker restarted.
 - The broker orders every reset and every destroy. On `terminus` the agent does the reset and enforces the deploy lock. The Semaphore reset templates and their webhook secret are retired once the agent is proven. The agent token and the Proxmox token are held only by the broker, and no reset secret stays on an agent box.
 - An agent reset reuses the guest's cloud-init seed, so it needs no root and skips the playbook. Guest boot time dominates both paths; the agent saves the Semaphore queue and the playbook run. To be measured.
 
