@@ -129,3 +129,9 @@ def test_guest_login_user_is_ubuntu_by_default_or_the_pool_setting_and_the_probe
 def test_provider_health_image_that_is_no_pool_is_unhealthy_not_an_error(agent):
     m = Machine("test-01", "fast", "codex-tools", "10.0.0.8", 2222, "test-01")
     assert provider(agent).health(m).failed == ("image",)
+
+
+def test_provider_a_guest_that_is_off_is_a_blank_slot_even_with_a_disk(agent):
+    agent.guests[0]["running"] = False   # the agent still names the image of the disk it kept
+    off = provider(agent).machines()[0]
+    assert off.pool is None and provider(agent).health(off).ok
