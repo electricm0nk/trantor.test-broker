@@ -48,7 +48,7 @@ class Virsh:
         """Fresh copy-on-write overlay on a library image at the configured size; the domain's cloud-init seed is untouched."""
         p, gib = self._overlay(slot), self.slots.get(slot, {}).get("size_gib")
         if gib and p.exists():
-            have = json.loads(self.run(["qemu-img", "info", "--output=json", str(p)]) or "{}").get("virtual-size", 0)
+            have = json.loads(self.run(["qemu-img", "info", "-U", "--output=json", str(p)]) or "{}").get("virtual-size", 0)
             if have > gib * 2**30:
                 raise RuntimeError(f"refusing to shrink {slot} from {have // 2**30} GiB to {gib} GiB")
         p.unlink(missing_ok=True)
@@ -71,7 +71,9 @@ class Virsh:
         p = self._overlay(slot)
         if not p.exists():
             return None
-        backing = json.loads(self.run(["qemu-img", "info", "--output=json", str(p)]) or "{}")
+        # -U (force-share): a running guest holds a lock on its disk; without it this returns nothing and the
+        # broker takes the slot for blank
+        backing = json.loads(self.run(["qemu-img", "info", "-U", "--output=json", str(p)]) or "{}")
         b = backing.get("backing-filename")
         if not b:
             return None

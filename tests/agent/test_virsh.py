@@ -27,7 +27,7 @@ def test_not_running_has_no_memory(tmp_path):
 def test_image_is_backing_file_basename(tmp_path):
     (tmp_path / "test-01.qcow2").write_bytes(b"x")
     v = Virsh(tmp_path, run=runner({
-        ("qemu-img", "info", "--output=json", str(tmp_path / "test-01.qcow2")):
+        ("qemu-img", "info", "-U", "--output=json", str(tmp_path / "test-01.qcow2")):
             '{"backing-filename": "/var/lib/vm-images/codex-1.qcow2"}',
     }))
     assert v.image("test-01") == "codex-1.qcow2"
@@ -78,7 +78,7 @@ def test_recreate_never_shrinks(tmp_path):
     big = 160 * 2**30
     v = Virsh(tmp_path, images={"g": GOLD}, slots={"test-01": {"disk": "guests/test-01/disk.qcow2", "size_gib": 80}},
               do=lambda a: None,
-              run=runner({("qemu-img", "info", "--output=json", str(p)): f'{{"virtual-size": {big}}}'}))
+              run=runner({("qemu-img", "info", "-U", "--output=json", str(p)): f'{{"virtual-size": {big}}}'}))
     with pytest.raises(RuntimeError, match="shrink"):
         v.recreate_overlay("test-01", "g")
     assert p.exists()  # refused before anything was deleted
@@ -88,7 +88,7 @@ def test_image_id_is_approved_name_for_the_backing_file(tmp_path):
     p = tmp_path / "guests/test-01/disk.qcow2"
     p.parent.mkdir(parents=True)
     p.write_bytes(b"x")
-    info = {("qemu-img", "info", "--output=json", str(p)): f'{{"backing-filename": "{GOLD}"}}'}
+    info = {("qemu-img", "info", "-U", "--output=json", str(p)): f'{{"backing-filename": "{GOLD}"}}'}
     slots = {"test-01": {"disk": "guests/test-01/disk.qcow2"}}
     assert Virsh(tmp_path, images={"codex-gold": GOLD}, slots=slots, run=runner(info)).image("test-01") == "codex-gold"
     # a backing file that is not approved reports its file name
