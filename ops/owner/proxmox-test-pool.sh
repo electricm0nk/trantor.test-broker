@@ -107,16 +107,19 @@ if pve pvesh get /cluster/firewall/groups --output-format json | grep -q '"group
 else
   pve pvesh create /cluster/firewall/groups --group test-fence \
       --comment "STC-01: test VMs reach the internet only, never the LAN, tailnet or link-local"
-  # Rules are evaluated top-down; each is placed at an explicit position.
-  n=0; add() { pve pvesh create /cluster/firewall/groups/test-fence --enable 1 --pos "$n" "$@" >/dev/null; n=$((n+1)); }
-  add --type in --action ACCEPT --source 10.0.0.134 --proto tcp --dport 22 --comment "SSH from Hermes"
-  add --type in --action DROP --comment "nothing else inbound"
-  add --type out --action DROP --dest 10.0.0.0/8 --comment "no LAN (10/8); DNS must be public, set by cloud-init"
-  add --type out --action DROP --dest 172.16.0.0/12 --comment "no RFC 1918"
-  add --type out --action DROP --dest 192.168.0.0/16 --comment "no RFC 1918"
-  add --type out --action DROP --dest 100.64.0.0/10 --comment "no tailnet"
-  add --type out --action DROP --dest 169.254.0.0/16 --comment "no link-local"
+  # Rules are evaluated top-down. Proxmox puts every new rule at the TOP and ignores --pos on create (seen live
+  # 2026-12-20: the group came out in reverse, so nothing outbound was blocked). So create them bottom-up.
+  add() { pve pvesh create /cluster/firewall/groups/test-fence --enable 1 "$@" >/dev/null; }
   add --type out --action ACCEPT --comment "everything else outbound (internet)"
+  add --type out --action DROP --dest 169.254.0.0/16 --comment "no link-local"
+  add --type out --action DROP --dest 100.64.0.0/10 --comment "no tailnet"
+  add --type out --action DROP --dest 192.168.0.0/16 --comment "no RFC 1918"
+  add --type out --action DROP --dest 172.16.0.0/12 --comment "no RFC 1918"
+  add --type out --action DROP --dest 10.0.0.0/8 --comment "no LAN (10/8); DNS must be public, set by cloud-init"
+  add --type in --action DROP --comment "nothing else inbound"
+  add --type in --action ACCEPT --source 10.0.0.134 --proto tcp --dport 22 --comment "SSH from Hermes"
+  order=$(pve pvesh get /cluster/firewall/groups/test-fence --output-format json | python3 -c 'import json,sys; r=sorted(json.load(sys.stdin), key=lambda x: x["pos"]); print(r[0]["type"], r[0]["action"], r[-1]["type"], r[-1]["action"])')
+  [[ $order == "in ACCEPT out ACCEPT" ]] || die "test-fence rules are in the wrong order ($order); fix them before any VM uses the group"
   say "firewall group test-fence: created (8 rules)"
 fi
 
