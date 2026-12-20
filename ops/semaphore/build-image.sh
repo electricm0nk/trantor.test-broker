@@ -4,6 +4,7 @@
 # Never touches main; never prints a token. A refused build exits 2 and changes nothing.
 set -Eeuo pipefail
 : "${PROJECT:?}" "${REPO_DIR:?}"
+export PATH="$HOME/.local/bin:$PATH"   # the aws CLI on Hermes is a per-user install; a task shell is not a login shell
 cd "$REPO_DIR"
 git fetch -q origin stc-01-test-broker
 git checkout -q -B "images/$PROJECT" origin/stc-01-test-broker
