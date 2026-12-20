@@ -12,7 +12,8 @@ from broker.providers import Health, Machine, Provider
 FENCE_GROUP = "test-fence"
 CPUUNITS = 100          # service VMs run at the Proxmox default of 1024; clones yield to them
 NAMESERVERS = "1.1.1.1 9.9.9.9"   # public: LAN DNS sits inside 10/8, which the fence drops
-VMID_FIRST = 9000       # clone ids start here, clear of service VMs
+VMID_FIRST = 9100       # clone ids start here. The broker's token sees only pool `test`, so the block must be free by
+                        # agreement: 9000/9001 are other VMs, 9700 the base template, 9800-9899 the builder, 9990 the fence proof.
 TASK_TIMEOUT_S = 300
 
 

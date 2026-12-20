@@ -22,6 +22,10 @@ cat >/etc/ssh/sshd_config.d/90-test-image.conf <<'CONF'
 PasswordAuthentication no
 PermitRootLogin no
 CONF
+# Public DNS only: behind the Proxmox fence the resolver that DHCP hands out (the LAN router) is blocked, and
+# `qm set --nameserver` has no effect on a DHCP interface (seen in the fence proof, 2026-12-20).
+install -d /etc/systemd/resolved.conf.d
+printf '[Resolve]\nDNS=1.1.1.1 9.9.9.9\nDomains=~.\n' >/etc/systemd/resolved.conf.d/10-public-dns.conf
 # Overlay boots (terminus) have no cloud-init datasource, so sshd makes its own host keys: finish.sh deletes the build's.
 install -d /etc/systemd/system/ssh.service.d
 printf '[Service]\nExecStartPre=/usr/bin/ssh-keygen -A\n' >/etc/systemd/system/ssh.service.d/hostkeys.conf

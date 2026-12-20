@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 NAMESERVERS = "1.1.1.1 9.9.9.9"      # public: LAN DNS sits inside 10/8, which the fence drops
-ID_RANGE = range(9800, 9900)         # clear of broker clones (9000+) and the fence proof (9990)
+ID_RANGE = range(9800, 9900)         # clear of broker clones (9100+), the base template (9700) and the fence proof (9990)
 SSH_OPTS = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
 
 
