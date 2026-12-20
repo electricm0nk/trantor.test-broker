@@ -3,4 +3,5 @@
 # Optional per entry: extra_repos [{repo, branch}] (more repos feeding one image), scan_allow [globs relative to /].
 images:
   codex: {repo: electricm0nk/codex, branch: develop, providers: [terminus, proxmox]}
+  tripbinder: {repo: electricm0nk/tripbinder, branch: main, providers: [terminus, proxmox]}   # owner approved 2026-12-20 (TB-58)
   fourdogs: {repo: electricm0nk/fourdogs-central, branch: develop, providers: [terminus, proxmox], extra_repos: [{repo: electricm0nk/fourdogs-central-ui, branch: develop}, {repo: electricm0nk/central-mcp-server, branch: main}]}
