@@ -49,8 +49,8 @@ def run_remote(lease, cmd):
     argv = shlex.split(os.environ.get("LAB_LEASE_SSH", "ssh")) + [
         "-p", str(ssh["port"]), "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=no",
         "-o", "UserKnownHostsFile=/dev/null", f"{ssh['user']}@{ssh['host']}",
-        # non-login shell: load ~/.profile first, the images put their toolchain on PATH there
-        'if [ -f "$HOME/.profile" ]; then . "$HOME/.profile"; fi; '
+        # non-login shell: load what a login shell loads, the images put their toolchain on PATH there
+        'for f in /etc/profile "$HOME/.profile"; do if [ -f "$f" ]; then . "$f"; fi; done; '
         'd=$(mktemp -d) && cat > "$d/t.bundle" && git clone -q "$d/t.bundle" "$d/w" && cd "$d/w" && '
         + shlex.join(cmd)]
     bundle = subprocess.Popen(["git", "bundle", "create", "-q", "-", "HEAD"], stdout=subprocess.PIPE)
