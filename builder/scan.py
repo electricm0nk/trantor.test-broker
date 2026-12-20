@@ -6,12 +6,16 @@ from pathlib import Path
 
 NAME_RULES = [".env", ".env.*", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "*.p12", "*.pfx", ".netrc",
               ".git-credentials", ".vault-token", "ssh_host_*_key"]
-NAME_OK = [".env.example", ".env.sample", ".env.template"]
+NAME_OK = [".env.example", ".env.sample", ".env.template", "Windows_TemporaryKey.pfx"]   # the .pfx is a stock CMake template
+# A private key is its marker AND a key body (optional `Name: value` header lines first). The marker alone is in every
+# SSH and TLS program (ssh, sshd, libgnutls: first live build, 2026-12-20). The AWS id must stand alone: binary tables
+# hold longer runs of capitals.
 CONTENT_RE = re.compile(
-    rb"-----BEGIN [A-Z ]*PRIVATE" rb" KEY-----|h[v]s\.[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_[p]at_[A-Za-z0-9_]{20,}"
-    rb"|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|Bearer[ ][A-Za-z0-9._-]{20,}|_authToken=[^\s$]")
+    rb"-----BEGIN [A-Z ]*PRIVATE" rb" KEY-----[\r\n]+(?:[A-Za-z0-9-]+: [^\r\n]*[\r\n]+)*[\r\n]*[A-Za-z0-9+/]{40,}|h[v]s\.[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_[p]at_[A-Za-z0-9_]{20,}"
+    rb"|(?<![A-Za-z0-9])AKIA[0-9A-Z]{16}(?![A-Za-z0-9])|xox[baprs]-[A-Za-z0-9-]{10,}|Bearer[ ][A-Za-z0-9._-]{20,}|_authToken=[^\s$]")
 # Not scanned for content: pseudo filesystems and vendor trees whose test fixtures hold sample keys. Names are still checked.
 SKIP_CONTENT = ["proc/*", "sys/*", "dev/*", "run/*", "usr/share/*", "usr/lib/python3*", "var/lib/dpkg/*", "etc/ssl/certs/*",
+                "usr/lib/x86_64-linux-gnu/libgnutls.so.*",   # the library carries a public self-test key
                 "*/.cargo/registry/*", "*/node_modules/*", "*/.rustup/*", "*/.pub-cache/*", "*/go/pkg/mod/*"]
 MAX_BYTES = 2 << 20
 
