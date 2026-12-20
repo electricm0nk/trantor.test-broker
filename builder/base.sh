@@ -6,8 +6,13 @@ export DEBIAN_FRONTEND=noninteractive
 : "${TB_AUTHORIZED_KEYS:?public keys the broker and Hermes use to reach test machines}"
 case $TB_AUTHORIZED_KEYS in *PRIVATE*) echo "refusing: a private key was passed as an authorized key" >&2; exit 1;; esac
 
-apt-get update
-apt-get install -y --no-install-recommends ca-certificates curl wget git git-lfs build-essential pkg-config cmake \
+# First boot: cloud-init and the apt timers hold the apt lock (first live build failed on it). Wait for them, and
+# switch the timers off: a test machine must not start its own package runs in the middle of a lease.
+cloud-init status --wait >/dev/null 2>&1 || true
+systemctl disable --now apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service >/dev/null 2>&1 || true
+while pgrep -x apt-get >/dev/null || pgrep -x dpkg >/dev/null || pgrep -f unattended-upgr >/dev/null; do sleep 3; done
+apt-get -o DPkg::Lock::Timeout=300 update
+apt-get -o DPkg::Lock::Timeout=300 install -y --no-install-recommends ca-certificates curl wget git git-lfs build-essential pkg-config cmake \
   libssl-dev jq unzip zip xz-utils zstd rsync openssh-server docker.io docker-compose-v2 python3 python3-venv python3-pip \
   qemu-guest-agent cloud-init xvfb sudo
 systemctl enable ssh docker qemu-guest-agent
