@@ -213,8 +213,15 @@ class Monitor:
             self._to(m.name, "checking")
 
     def _quarantine(self, m, now):
-        if m.name in self.jobs and self._job_done(m):
-            self._to(m.name, "checking")
+        if m.name in self.jobs:
+            if self._job_done(m):
+                self._to(m.name, "checking")
+        elif now - self.checked.get(m.name, 0) >= INTERVAL_S:
+            # No reset is running (it ended and the check failed, or a restart lost the job): look again each
+            # round, so a repaired machine comes back by itself. No second reset.
+            self.checked[m.name] = now
+            if self.p.health(m).ok:
+                self._to(m.name, "checking")
 
     def _checking(self, m, now):
         h = self.p.health(m)

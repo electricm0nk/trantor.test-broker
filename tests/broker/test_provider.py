@@ -124,3 +124,8 @@ def test_guest_login_user_is_ubuntu_by_default_or_the_pool_setting_and_the_probe
     assert "tester@10.0.0.8" in calls[0]
     ssh_probe(ms[0], "x", run=lambda argv, **kw: calls.append(argv) or R)
     assert "ubuntu@10.0.0.8" in calls[1]
+
+
+def test_provider_health_image_that_is_no_pool_is_unhealthy_not_an_error(agent):
+    m = Machine("test-01", "fast", "codex-tools", "10.0.0.8", 2222, "test-01")
+    assert provider(agent).health(m).failed == ("image",)

@@ -144,3 +144,21 @@ def test_health_elastic_provider_down_does_not_fail_the_round(env):
     L.release(L.grant("m1", "cargo-test"))
     mon.tick()   # must not raise
     assert L.state("m1") == "resetting"
+
+
+def test_quarantine_machine_comes_back_after_a_restart_when_healthy_without_a_second_reset(env):
+    L, c, p, mon = env
+    p.health_ok["m1"] = False
+    mon.tick()
+    c.t += 61
+    mon.tick()
+    assert L.state("m1") == "quarantine" and len(p.resets) == 1
+    p.finish()
+    mon = Monitor(L, {"fast": p}, POOLS, c)   # broker restart: the reset job id is lost
+    c.t += 61
+    mon.tick(), mon.tick()
+    assert L.state("m1") == "quarantine"       # still bad: stays out
+    p.health_ok["m1"] = True
+    c.t += 61
+    mon.tick(), mon.tick()
+    assert L.state("m1") == "free" and len(p.resets) == 1
