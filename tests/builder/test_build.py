@@ -44,7 +44,7 @@ def test_good_build_publishes_and_records(env):
 
 def test_planted_secret_is_refused(env):
     run, yml, uploads, tmp = env
-    for plant in [("home/tester/.env", "X=1"), ("home/tester/k", PEM + "\nabc"),
+    for plant in [("home/tester/.env", "X=1"), ("home/tester/k", PEM + "\n" + "b3BlbnNzaC1rZXkt" * 4),
                   ("etc/ssh/ssh_host_ed25519_key", "x"), ("home/tester/t", "tok h" + "vs." + "A" * 30)]:
         with pytest.raises(build.SecretsFound) as ei:
             run(backend=FakeBackend(tmp / "root", plant=plant))
