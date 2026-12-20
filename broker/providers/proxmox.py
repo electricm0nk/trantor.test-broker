@@ -27,10 +27,13 @@ class FenceUnconfirmed(RuntimeError):
 class PveApi:
     """Proxmox REST with an API token. The secret is only ever put in the Authorization header."""
 
-    def __init__(self, api_url, token_id, token_secret, timeout=30, verify_tls=True):
+    def __init__(self, api_url, token_id, token_secret, timeout=30, verify_tls=True, cafile=None):
         self.url, self.timeout = api_url.rstrip("/"), timeout
         self._auth = f"PVEAPIToken={token_id}={token_secret}"
-        self._ctx = None if verify_tls else ssl._create_unverified_context()
+        # cafile: the cluster's own root CA; Proxmox signs its API certificate itself, so no public CA knows it
+        self._ctx = ssl.create_default_context(cafile=cafile) if verify_tls else ssl._create_unverified_context()
+        if verify_tls and cafile:   # that CA has no keyUsage extension, which Python 3.13+ refuses by default
+            self._ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT
 
     def call(self, method, path, data=None):
         body = None if data is None else urllib.parse.urlencode(data).encode()

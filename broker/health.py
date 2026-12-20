@@ -159,7 +159,10 @@ class Monitor:
             m = by_name.get(r["name"])
             if m is not None:
                 getattr(self, "_" + r["state"], lambda *_: None)(m, now)
-        self._elastic(now)
+        try:
+            self._elastic(now)
+        except Exception:   # Proxmox unreachable must not fail the round: the caller's daily job still has to run
+            log.exception("elastic round failed")
 
     def _elastic(self, now):
         """Elastic lifecycle: a booted clone becomes free, a released one is destroyed, idle ones are reaped."""

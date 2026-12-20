@@ -3,7 +3,7 @@
 Env: BROKER_CONFIG (dir with pools.yml, machines.yml), BROKER_TOKEN_DIR (one file per project), BROKER_AGENT_DIR (files
 `token` and `url`: Vault hermes/test-broker/agent), BROKER_SSH_DIR (files `private_key`, `known_hosts`: Vault hermes/test-broker/guest-ssh; default /run/broker-ssh,
 absent means keyless probes), BROKER_PROXMOX_DIR (files `token_id`, `token_secret`, `api_url`,
-optional `pool`: Vault hermes/test-broker/proxmox; absent means no elastic tier), BROKER_DB, BROKER_PORT,
+optional `pool` and `ca_cert` (the cluster's root CA, PEM): Vault hermes/test-broker/proxmox; absent means no elastic tier), BROKER_DB, BROKER_PORT,
 BROKER_TICK_S (health loop interval, default 60).
 """
 import logging
@@ -41,8 +41,9 @@ def build_providers(pools, fast_rows, agent_dir, proxmox_dir, budget=None):
     providers = {"fast": TerminusProvider(url, token, fast_rows, pools)}
     px = {k: _read(proxmox_dir, k) for k in ("token_id", "token_secret", "api_url", "pool")}
     if px["token_id"] and px["token_secret"] and px["api_url"]:
-        providers["elastic"] = ProxmoxProvider(PveApi(px["api_url"], px["token_id"], px["token_secret"]), pools,
-                                               budget or {}, pool=px["pool"] or "test")
+        ca = Path(proxmox_dir) / "ca_cert"
+        api = PveApi(px["api_url"], px["token_id"], px["token_secret"], cafile=str(ca) if ca.is_file() else None)
+        providers["elastic"] = ProxmoxProvider(api, pools, budget or {}, pool=px["pool"] or "test")
     else:
         log.warning("no proxmox credentials in %s: elastic tier disabled", proxmox_dir)
     return providers
