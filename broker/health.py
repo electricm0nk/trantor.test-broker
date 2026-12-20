@@ -21,6 +21,8 @@ BANNER_TIMEOUT_S = 3
 EXTRA = {("free", "quarantine"), ("dirty", "quarantine")}
 
 PROBE_SCRIPT = (
+    # ssh runs this in a non-login shell; the images put their toolchain (rustup, ...) on PATH in ~/.profile
+    'if [ -f "$HOME/.profile" ]; then . "$HOME/.profile"; fi >/dev/null 2>&1;'
     'echo avail_kb=$(df --output=avail -k "$HOME" | tail -1 | tr -d " ");'
     'if dd if=/dev/zero of="$HOME/.broker-probe" bs=1M count=1 2>/dev/null && rm -f "$HOME/.broker-probe";'
     " then echo write_ok=1; else echo write_ok=0; fi;"
