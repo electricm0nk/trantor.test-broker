@@ -49,8 +49,8 @@ def test_rejects_duplicate_machine():
     assert check_machines({"fast": [{"name": "a"}, {"name": "a"}]})
 
 
-def test_terminus_guest_user_is_ubuntu_and_validated():
-    assert {p["guest_user"] for p in POOLS["pools"].values()} == {"ubuntu"}
+def test_guest_user_is_ubuntu_on_the_gold_image_tester_on_a_built_image_and_validated():
+    assert POOLS["pools"]["codex"]["guest_user"] == "ubuntu" and POOLS["pools"]["tripbinder"]["guest_user"] == "tester"
     d = copy.deepcopy(POOLS)
     d["pools"]["codex"]["guest_user"] = ""
     assert any("guest_user" in e for e in check_pools(d))
