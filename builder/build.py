@@ -72,7 +72,8 @@ def build(project: str, *, backend: Backend, fetch: Callable[[str, str, str | No
         for s in sources:
             backend.put(vm, s.tree, f"{REMOTE_SRC}/{s.name}")
         for s in sources:
-            _run(backend, vm, ["sudo", "-E", "bash", "-c", f"cd {REMOTE_SRC}/{s.name} && bash test-image/tools.sh"], env, f"tools {s.name}")
+            _run(backend, vm, ["sudo", "-E", "bash", "-c", f"cd {REMOTE_SRC}/{s.name} && bash test-image/tools.sh "
+                               f"&& chown -R tester: {REMOTE_SRC}/{s.name}"], env, f"tools {s.name}")   # warm-up writes there (npm ci)
         for s in sources:
             _run(backend, vm, ["sudo", "-u", "tester", "-H", "-E", "bash", "-c", f"cd {REMOTE_SRC}/{s.name} && bash test-image/warmup.sh"], env, f"warmup {s.name}")
         _run(backend, vm, ["sudo", "bash", "/tmp/finish.sh"], env, "finish")
