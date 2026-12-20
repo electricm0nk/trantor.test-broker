@@ -75,3 +75,29 @@ def test_no_free_machine_runs_locally(broker, capfd):
 def test_status_prints_machines(broker, capsys):
     assert lab_lease.main(["status"]) == 0
     assert "m1" in capsys.readouterr().out
+
+
+def test_no_local_with_no_machine_runs_nothing_and_exits_75(broker, capfd):
+    L, _ = broker
+    L.set_state("m1", "leased")
+    assert lab_lease.main(["run", "--image", "codex", "--no-local", "--", "echo", "hi"]) == 75
+    out = capfd.readouterr()
+    assert "hi" not in out.out and "lab-lease: no machine" in out.err
+
+
+def test_wait_keeps_asking_until_a_machine_is_free(broker, capfd, monkeypatch):
+    L, _ = broker
+    L.set_state("m1", "leased")
+    monkeypatch.setattr(lab_lease, "RETRY_S", 0.01)
+    real, asked = lab_lease.call, []
+
+    def call(method, path, body=None, **kw):
+        if path == "/lease" and method == "POST":
+            asked.append(body["wait"])
+            if len(asked) == 3:   # the holder lets go before the third ask
+                L.s.run("UPDATE machines SET state='free' WHERE name='m1'")
+        return real(method, path, body, **kw)
+
+    monkeypatch.setattr(lab_lease, "call", call)
+    assert lab_lease.main(["run", "--image", "codex", "--wait", "10", "--no-local", "--", "echo", "hi"]) == 0
+    assert len(asked) == 3 and L.s.one("SELECT 1 FROM leases") is not None   # a lease, not a local run
