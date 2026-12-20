@@ -33,8 +33,15 @@ class TerminusProvider(Provider):
 
     def machines(self):
         guests = self._guests()
-        return [Machine(r["name"], "fast", guests.get(r["slot"], {}).get("image"), r["host"], r["ssh_port"], r["slot"],
-                        r.get("user") or self._user(guests.get(r["slot"], {}).get("image")))
+
+        def image(slot):
+            # A guest that is off is a blank slot, whatever disk it still has: the agent's blank reset powers the
+            # guest off and keeps the old disk, and still names that disk's image (seen live 2026-12-20: both idle
+            # slots went to quarantine instead of blank).
+            g = guests.get(slot, {})
+            return g.get("image") if g.get("running", True) else None
+        return [Machine(r["name"], "fast", image(r["slot"]), r["host"], r["ssh_port"], r["slot"],
+                        r.get("user") or self._user(image(r["slot"])))
                 for r in self.rows]
 
     def health(self, m):

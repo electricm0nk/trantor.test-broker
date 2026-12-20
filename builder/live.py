@@ -90,7 +90,7 @@ class LiveBackend:
             raise
 
     def boot(self):
-        vmid, ip = self._create(f"qm clone $(qm list | awk '$2==\"{self.template}\"{{print $1}}') {{id}} --name tb-build "
+        vmid, ip = self._create(f"qm clone $(qm list | awk '$2==\"{self.template}\"{{{{print $1}}}}') {{id}} --name tb-build "
                                 f"--pool test --full 0")
         self._wait_ssh(ip, "ubuntu")
         return (vmid, ip)
