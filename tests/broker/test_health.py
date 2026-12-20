@@ -131,3 +131,16 @@ def test_idle_leased_machine_is_never_shut_off(env):
     L.heartbeat(next(iter(L.s.all("SELECT id FROM leases")))["id"])
     mon.tick()
     assert ("m1", None) not in p.resets
+
+
+def test_health_elastic_provider_down_does_not_fail_the_round(env):
+    L, _c, _p, mon = env
+
+    class Down(FakeProvider):
+        def machines(self):
+            raise OSError("proxmox unreachable")
+
+    mon.providers["elastic"] = Down({})
+    L.release(L.grant("m1", "cargo-test"))
+    mon.tick()   # must not raise
+    assert L.state("m1") == "resetting"
