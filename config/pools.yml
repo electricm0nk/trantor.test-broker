@@ -1,7 +1,7 @@
 pools:
   # guest_user: an image made by the builder logs in as `tester` (builder/base.sh: docker group, owner of /opt/warm).
-  # codex still runs the terminus gold image, whose user is `ubuntu`. fourdogs follows tripbinder when its image is approved.
-  codex:      {image: codex,      guest_user: ubuntu, projects: [codex],      tiers: [fast, elastic], min_warm: 1, idle_min: 15, marker: "rustc --version"}
+  # codex runs its library image on every tier (owner decision 2026-12-21). fourdogs follows when its image is built.
+  codex:      {image: codex,      guest_user: tester, projects: [codex],      tiers: [fast, elastic], min_warm: 1, idle_min: 15, marker: "rustc --version"}
   tripbinder: {image: tripbinder, guest_user: tester, projects: [tripbinder], tiers: [fast, elastic], min_warm: 0, idle_min: 10, marker: "flutter --version"}
   fourdogs:   {image: fourdogs,   guest_user: ubuntu, projects: [fourdogs],   tiers: [fast, elastic], min_warm: 0, idle_min: 10, marker: "go version"}
 elastic_budget: {max_vms: 4, max_gib: 64, max_vcpu: 16}
