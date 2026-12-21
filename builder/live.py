@@ -132,7 +132,9 @@ class LiveBackend:
         vmid, remote = self._new_id(), f"/var/tmp/tb-smoke-{image.name}"
         sh(["scp", *SSH_OPTS, str(image), f"{self.pve}:{remote}"])
         try:
-            self.host(f"qm create {vmid} --name tb-smoke --pool test --memory 8192 --cores 4 --agent 1 "
+            self.host(f"qm create {vmid} --name tb-smoke --pool test --memory 8192 --cores 4 --agent 1 --ostype l26 "
+                      # the image boots only from the controller type it was built on (the template's); default is LSI
+                      f"--scsihw virtio-scsi-pci "
                       f"--net0 virtio,bridge=vmbr0,firewall=1 --scsi0 {self.storage}:0,import-from={remote} --boot order=scsi0")
             self._fence(vmid)
             self.host(f"qm start {vmid}")
