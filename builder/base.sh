@@ -33,4 +33,6 @@ install -d /etc/systemd/resolved.conf.d
 printf '[Resolve]\nDNS=1.1.1.1 9.9.9.9\nDomains=~.\n' >/etc/systemd/resolved.conf.d/10-public-dns.conf
 # Overlay boots (terminus) have no cloud-init datasource, so sshd makes its own host keys: finish.sh deletes the build's.
 install -d /etc/systemd/system/ssh.service.d
-printf '[Service]\nExecStartPre=/usr/bin/ssh-keygen -A\n' >/etc/systemd/system/ssh.service.d/hostkeys.conf
+# The unit's own `sshd -t` fails with no host keys, and a drop-in line is added after it: reset the list so the keys
+# are made first (the first image that booted had no sshd, 2026-12-21).
+printf '[Service]\nExecStartPre=\nExecStartPre=/usr/bin/ssh-keygen -A\nExecStartPre=/usr/sbin/sshd -t\n' >/etc/systemd/system/ssh.service.d/hostkeys.conf
