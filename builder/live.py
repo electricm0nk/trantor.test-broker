@@ -22,6 +22,7 @@ from pathlib import Path
 
 NAMESERVERS = "1.1.1.1 9.9.9.9"      # public: LAN DNS sits inside 10/8, which the fence drops
 ID_RANGE = range(9800, 9900)         # clear of broker clones (9100+), the base template (9700) and the fence proof (9990)
+MAC_BUILD, MAC_SMOKE = "02:54:42:00:00:01", "02:54:42:00:00:02"   # fixed, so the small DHCP pool of the LAN is not used up
 SSH_OPTS = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
 
 
@@ -38,9 +39,11 @@ class LiveBackend:
     def host(self, cmd: str) -> str:
         return sh(["ssh", *SSH_OPTS, self.pve, cmd])
 
-    def _fence(self, vmid: int) -> None:
+    def _fence(self, vmid: int, mac: str) -> None:
         """Same settings the broker applies to clones (broker/providers/proxmox.py), read back before the VM starts."""
         net = next(ln for ln in self.host(f"qm config {vmid}").splitlines() if ln.startswith("net0:"))[6:].split(",firewall=")[0]
+        model, rest = net.split(",", 1)
+        net = f"{model.split('=')[0]}={mac},{rest}"   # a fixed MAC: the owner reserves its DHCP address
         self.host(f"qm set {vmid} --cpuunits 100 --nameserver '{NAMESERVERS}' --ipconfig0 ip=dhcp --net0 '{net},firewall=1'")
         self.host(f"pvesh set /nodes/$(hostname)/qemu/{vmid}/firewall/options --enable 1 --dhcp 1")
         self.host(f"pvesh create /nodes/$(hostname)/qemu/{vmid}/firewall/rules --type group --action test-fence --enable 1")
@@ -82,7 +85,7 @@ class LiveBackend:
         vmid = self._new_id()
         try:
             self.host(clone_args.format(id=vmid))
-            self._fence(vmid)
+            self._fence(vmid, MAC_BUILD)
             self.host(f"qm start {vmid}")
             return vmid, self._ip(vmid)
         except BaseException:
@@ -136,7 +139,7 @@ class LiveBackend:
                       # the image boots only from the controller type it was built on (the template's); default is LSI
                       f"--scsihw virtio-scsi-pci "
                       f"--net0 virtio,bridge=vmbr0,firewall=1 --scsi0 {self.storage}:0,import-from={remote} --boot order=scsi0")
-            self._fence(vmid)
+            self._fence(vmid, MAC_SMOKE)
             self.host(f"qm start {vmid}")
             ip = self._ip(vmid)
             self._wait_ssh(ip, "tester")

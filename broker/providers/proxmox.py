@@ -14,6 +14,7 @@ CPUUNITS = 100          # service VMs run at the Proxmox default of 1024; clones
 NAMESERVERS = "1.1.1.1 9.9.9.9"   # public: LAN DNS sits inside 10/8, which the fence drops
 VMID_FIRST = 9100       # clone ids start here. The broker's token sees only pool `test`, so the block must be free by
                         # agreement: 9000/9001 are other VMs, 9700 the base template, 9800-9899 the builder, 9990 the fence proof.
+MAC_PREFIX = "02:54:42:00:00"   # clone 9100 is ...:11, 9101 is ...:12, and so on; the builder uses ...:01 and ...:02
 TASK_TIMEOUT_S = 300
 
 
@@ -105,14 +106,17 @@ class ProxmoxProvider(Provider):
                 or sum(v["maxcpu"] for v in vms) + tpl["maxcpu"] > b["max_vcpu"]):
             raise BudgetExceeded(f"elastic budget {b} would be passed")
         node = tpl["node"]
-        vmid = max([VMID_FIRST - 1] + [v["vmid"] for v in vms]) + 1
+        # Lowest free id, so ids and MACs repeat: the LAN's DHCP pool is small and the owner reserves one address per
+        # MAC. A new MAC for every clone used the pool up (2026-12-21).
+        vmid = min(set(range(VMID_FIRST, VMID_FIRST + len(vms) + 1)) - {v["vmid"] for v in vms})
+        mac = f"{MAC_PREFIX}:{0x11 + vmid - VMID_FIRST:02x}"
         name = f"tb-{pool}-{vmid}"
         self._wait(node, self.api.call("POST", f"/nodes/{node}/qemu/{tpl['vmid']}/clone",
                                        {"newid": vmid, "name": name, "pool": self.pve_pool, "full": 0}))
         try:
             base = f"/nodes/{node}/qemu/{vmid}"
-            net0 = ",".join([p for p in self.api.call("GET", f"{base}/config")["net0"].split(",")
-                             if not p.startswith("firewall=")] + ["firewall=1"])
+            model, *rest = [p for p in self.api.call("GET", f"{base}/config")["net0"].split(",") if not p.startswith("firewall=")]
+            net0 = ",".join([f"{model.split('=')[0]}={mac}", *rest, "firewall=1"])
             self.api.call("PUT", f"{base}/config", {"cpuunits": CPUUNITS, "net0": net0, "nameserver": NAMESERVERS,
                                                     "ipconfig0": "ip=dhcp"})
             self.api.call("PUT", f"{base}/firewall/options", {"enable": 1, "dhcp": 1})

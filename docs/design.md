@@ -172,6 +172,7 @@ The heartbeat reclaims a dead holder within 90 s. The cap only answers "alive bu
 
 - **Fence first.** `trantor` has one bridge, `vmbr0`, which is the LAN. Test VMs must not reach the LAN or tailnet. That means either Proxmox firewall rules per VM (deny RFC 1918, tailnet and link-local; allow DNS and internet) or a separate bridge or VLAN. Prove it from inside a VM before any use.
 - **Budget:** the memory freed by shrinking Hermes. As a start, 4 VMs of 4 vCPU / 16 GiB, 64 GiB at most.
+- **Addresses:** Proxmox test machines take their address from the LAN's DHCP server, whose pool is small (10.0.0.2 to 10.0.0.125). Their MACs are therefore fixed and the owner reserves one address for each: `02:54:42:00:00:01` (image build VM), `:02` (smoke run VM), `:11` to `:14` (broker clones 9100 to 9103). Clone ids are reused lowest-first so that the MACs repeat. A higher `max_vms` needs more reservations.
 - **CPU share:** test VMs get a lower Proxmox `cpuunits` weight than k3s and the databases, so a test peak cannot starve services. Today Hermes's peaks reach the whole host.
 - **Token:** a Proxmox API token for the broker with clone, power and destroy rights on resource pool `test` only.
 - **Clone time** and **warm-template build time** are measured in the experiment.
