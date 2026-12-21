@@ -2,6 +2,8 @@
 # and previous after a build passes the secret scan and the smoke run; the owner approves a new entry.
 # Optional per entry: extra_repos [{repo, branch}] (more repos feeding one image), scan_allow [globs relative to /].
 images:
-  codex: {repo: electricm0nk/codex, branch: develop, providers: [terminus, proxmox]}
+  codex: {repo: electricm0nk/codex, branch: develop, providers: [terminus, proxmox],
+          file: codex-20261221-107a48e.qcow2, sha256: cc63643a15a8d0dbd5705e5e302e9bf8d103dd304cb13d85192360616df19a59,
+          commits: {electricm0nk/codex: 107a48e14d8ae78df7996aebfe9efac4926818a6}, built: '20261221'}
   tripbinder: {repo: electricm0nk/tripbinder, branch: main, providers: [terminus, proxmox]}   # owner approved 2026-12-20 (TB-58)
   fourdogs: {repo: electricm0nk/fourdogs-central, branch: develop, providers: [terminus, proxmox], extra_repos: [{repo: electricm0nk/fourdogs-central-ui, branch: develop}, {repo: electricm0nk/central-mcp-server, branch: main}]}
