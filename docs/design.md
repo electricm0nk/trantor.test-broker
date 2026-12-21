@@ -231,6 +231,7 @@ Builds run when a project's `test-image/` changes, and nightly to re-warm depend
 **One file, both providers.**
 - **Proxmox:** the qcow2 is imported as a template per image (VM IDs in a reserved range). Test VMs are linked clones of it.
 - **`terminus`:** the agent keeps the library images on local disk. Its reset call takes an image name from the approved list (`POST /guests/<slot>/reset {"image": "tripbinder"}`), so a fast slot can boot any project's image. The broker decides which slot gets which image. The agent still takes no other input, and an image must already be on its local list.
+- **One image everywhere (owner decision 2026-12-21):** a pool boots the same library image on `terminus` and on Proxmox, and the work user is `tester` on both. The `terminus` gold image of codex is retired. `terminus.infra` pins the file name and sha256 of the image its guests boot (`vars/vm-images.yml`), so a new build reaches `terminus` by a reviewed change there.
 - The bucket is public-read on the LAN, so the rule "no secrets in an image" is enforced by the builder. After the build it checks the image for keys, tokens and `.env` files, and refuses to publish one that has any.
 
 **On when needed, off when not.** Each image has a pool policy:
