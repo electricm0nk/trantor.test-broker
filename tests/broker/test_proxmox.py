@@ -39,7 +39,7 @@ def test_proxmox_create_clones_into_pool_test_fenced_low_cpuunits_and_started(pv
     assert (m.tier, m.pool, vm["pool"], vm["status"], vm["full"]) == ("elastic", "codex", "test", "running", "0")
     cfg = vm["cfg"]
     assert int(cfg["cpuunits"]) < 1024
-    assert cfg["net0"] == "virtio=BC:24:11:00:00:01,bridge=vmbr0,firewall=1"
+    assert cfg["net0"] == "virtio=02:54:42:00:00:11,bridge=vmbr0,firewall=1"   # fixed MAC, not the template's
     assert (cfg["nameserver"], cfg["ipconfig0"]) == ("1.1.1.1 9.9.9.9", "ip=dhcp")
     assert pve.fwopt[vm["vmid"]] == {"enable": "1", "dhcp": "1"}
     assert pve.fw[vm["vmid"]] == [{"type": "group", "action": "test-fence", "enable": "1"}]
@@ -158,3 +158,13 @@ def test_proxmox_sweep_on_start_destroys_every_clone_without_a_lease(pve, clock)
     assert sorted(gone) == ["tb-codex-9100", "tb-tripbinder-9102"]
     assert [v["name"] for v in pve.clones()] == ["tb-codex-9101"]
     assert pve.vms[100]["name"] == "service-vm"   # nothing outside pool test is touched
+
+
+def test_proxmox_ids_and_macs_repeat_so_the_dhcp_reservations_hold(pve, clock):
+    p = prov(pve, clock)
+    a, b = p.create("codex"), p.create("codex")
+    assert (a.slot, b.slot) == ("9100", "9101")
+    assert pve.vms[9101]["cfg"]["net0"].startswith("virtio=02:54:42:00:00:12,")
+    p.destroy(a)
+    c = p.create("codex")   # the freed id and its MAC come back; no new DHCP lease
+    assert c.slot == "9100" and pve.vms[9100]["cfg"]["net0"].startswith("virtio=02:54:42:00:00:11,")
