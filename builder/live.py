@@ -172,7 +172,7 @@ def publish_s3(path: Path, key: str, env=os.environ) -> None:
     bucket = env.get("VM_IMAGES_BUCKET", "vm-images")
     cmd = ["aws", "s3", "cp", "--only-show-errors", "--endpoint-url", env["VM_IMAGES_ENDPOINT"], str(path), f"s3://{bucket}/{key}"]
     for left in (2, 1, 0):   # one failed upload threw away a 75-minute build, with no error text (2026-12-22)
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        r = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if r.returncode == 0:
             return
         print(f"upload failed, {left} tries left: {r.stderr.strip()[-600:]}", file=sys.stderr, flush=True)
