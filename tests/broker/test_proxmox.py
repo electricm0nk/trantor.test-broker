@@ -154,9 +154,13 @@ def test_proxmox_sweep_on_start_destroys_every_clone_without_a_lease(pve, clock)
     pve.add_clone(9100, "tb-codex-9100")
     pve.add_clone(9101, "tb-codex-9101")
     pve.add_clone(9102, "tb-tripbinder-9102", status="stopped")
-    gone = prov(pve, clock).sweep({"tb-codex-9101"})
+    pve.add_clone(9800, "tb-build")    # the image builder's VMs share pool test and are not the broker's
+    pve.add_clone(9801, "tb-smoke")
+    p = prov(pve, clock)
+    gone = p.sweep({"tb-codex-9101"})
     assert sorted(gone) == ["tb-codex-9100", "tb-tripbinder-9102"]
-    assert [v["name"] for v in pve.clones()] == ["tb-codex-9101"]
+    assert [v["name"] for v in pve.clones()] == ["tb-codex-9101", "tb-build", "tb-smoke"]
+    assert [m.name for m in p.machines()] == ["tb-codex-9101"]   # nor do they count as machines or budget
     assert pve.vms[100]["name"] == "service-vm"   # nothing outside pool test is touched
 
 

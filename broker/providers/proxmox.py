@@ -57,9 +57,11 @@ class ProxmoxProvider(Provider):
         self.idle_since: dict[str, float] = {}
 
     def _vms(self):
-        """Clones in Proxmox pool `test` (templates excluded)."""
+        """The broker's own clones in Proxmox pool `test`: named tb-<pool>-<id>. The image builder's VMs (tb-build,
+        tb-smoke) share the pool; the start sweep destroyed a running build VM twice (2026-12-21)."""
         return [v for v in self.api.call("GET", "/cluster/resources?type=vm")
-                if v.get("pool") == self.pve_pool and not v.get("template")]
+                if v.get("pool") == self.pve_pool and not v.get("template")
+                and v.get("name", "").startswith(tuple(f"tb-{p}-" for p in self.pools))]
 
     def _template(self, pool):
         for v in self.api.call("GET", "/cluster/resources?type=vm"):
