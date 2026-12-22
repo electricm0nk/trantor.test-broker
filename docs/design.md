@@ -3,6 +3,7 @@
 **Repository:** `trantor.test-broker`. Moved here from `trantor.lab` (`docs/research/2026-12-10-test-machine-broker-design.md`, commit `f265715`) on 2026-12-11. YouTrack project `TB`, article TB-A-1.
 
 **Owner:** Todd Hintzmann
+**Current state (2026-12-22):** built and in service for `codex` and `tripbinder`; the code and the current design text are on branch `stc-01-test-broker`. How it is set up today: `trantor.lab` `docs/architecture/test-broker.md` and `docs/runbooks/test-broker.md`.
 **Status:** Proposal for the owner (YouTrack ENG-44, tag `needs-todd`). Nothing is built. Revised three times on 2026-12-10 after the owner's direction:
 - a broker that controls traffic to the lab's test machines;
 - for every project, not only codex, and run as a lab experiment;
