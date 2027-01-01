@@ -14,6 +14,7 @@ images:
                             "opt/warm/tripbinder/pub-cache/hosted/pub.dev/http_multi_server-*/test/*",
                             "opt/warm/tripbinder/pub-cache/hosted/pub.dev/shelf-*/test/*",
                             "opt/warm/tripbinder/target/*/build/pem-rfc7468/*"],   # owner approved 2026-12-20 (TB-58)
-               file: tripbinder-20261222-c3f500b.qcow2, sha256: 208a2e2b54617ecf116edac80107c0c3096caa583b5fb9206abfa40b3631a7e0,
-               commits: {electricm0nk/tripbinder: c3f500bb49ab4d58a6ec11a212b75c4f936aa63f}, built: '20261222'}
+               file: tripbinder-20270101-6706595.qcow2, sha256: be721f721ee79719e849b00245116f8a2b2a90b145d7f97c494f32211aebfe34,
+               commits: {electricm0nk/tripbinder: 670659564d833fc88bdea047e1d61e5757cc3408}, built: '20270101',
+               previous: {file: tripbinder-20261222-c3f500b.qcow2, sha256: 208a2e2b54617ecf116edac80107c0c3096caa583b5fb9206abfa40b3631a7e0}}
   fourdogs: {repo: electricm0nk/fourdogs-central, branch: develop, providers: [terminus, proxmox], extra_repos: [{repo: electricm0nk/fourdogs-central-ui, branch: develop}, {repo: electricm0nk/central-mcp-server, branch: main}]}
